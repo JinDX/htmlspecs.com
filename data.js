@@ -745,7 +745,7 @@ const linkGroups = [
                 text: "OpenAPI Specification v3.2.1",
                 href: "https://htmlspecs.com/openapi/",
                 src: "https://spec.openapis.org/oas/latest.html",
-                "last-modified": "Fri, 27 Nov 2026 11:30:48 GMT",
+                "last-modified": "Mon, 30 Nov 2026 10:45:58 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
