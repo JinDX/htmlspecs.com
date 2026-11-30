@@ -3450,7 +3450,7 @@ const linkGroups = [
             {
                 text: "Secure Payment Confirmation",
                 href: "https://htmlspecs.com/secure-payment-confirmation/",
-                src: "https://www.w3.org/TR/2026/CRD-secure-payment-confirmation-20261124/",
+                src: "https://www.w3.org/TR/2026/CRD-secure-payment-confirmation-20261130/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "CRD"
