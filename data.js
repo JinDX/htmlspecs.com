@@ -52,7 +52,7 @@ const linkGroups = [
                 text: "ECMAScript® 2027 Language Specification",
                 href: "https://ecma262.com/",
                 src: "https://tc39.es/ecma262/",
-                "last-modified": "Mon, 30 Nov 2026 19:30:14 GMT",
+                "last-modified": "Tue, 01 Dec 2026 19:49:12 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
