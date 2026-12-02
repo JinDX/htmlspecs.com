@@ -4078,7 +4078,7 @@ const cssLinkGroups = [
             {
                 text: "CSS Fonts Module Level 5",
                 href: "https://htmlspecs.com/css/css-fonts-5/",
-                src: "https://www.w3.org/TR/2026/WD-css-fonts-5-20261104/",
+                src: "https://www.w3.org/TR/2026/WD-css-fonts-5-20261202/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
