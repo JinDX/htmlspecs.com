@@ -4245,7 +4245,7 @@ const cssLinkGroups = [
             {
                 text: "CSS Display Module Level 4",
                 href: "https://htmlspecs.com/css/css-display-4/",
-                src: "https://www.w3.org/TR/2025/WD-css-display-4-20251106/",
+                src: "https://www.w3.org/TR/2025/WD-css-display-4-20261203/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
