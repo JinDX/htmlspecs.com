@@ -3975,7 +3975,7 @@ const cssLinkGroups = [
             {
                 text: "CSS Color Module Level 4",
                 href: "https://htmlspecs.com/css/css-color-4/",
-                src: "https://www.w3.org/TR/2026/CRD-css-color-4-20261201/",
+                src: "https://www.w3.org/TR/2026/CRD-css-color-4-20261204/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "CRD"
