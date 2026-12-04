@@ -2426,7 +2426,7 @@ const linkGroups = [
                 text: "WebMCP",
                 href: "https://htmlspecs.com/webmcp/",
                 src: "https://webmachinelearning.github.io/webmcp/",
-                "last-modified": "Wed, 02 Dec 2026 20:29:01 GMT",
+                "last-modified": "Thu, 03 Dec 2026 15:18:01 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
