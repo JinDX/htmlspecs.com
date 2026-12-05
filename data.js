@@ -3029,7 +3029,7 @@ const linkGroups = [
             {
                 text: "Digital Credentials",
                 href: "https://htmlspecs.com/digital-credentials/",
-                src: "https://www.w3.org/TR/2026/WD-digital-credentials-20261203/",
+                src: "https://www.w3.org/TR/2026/WD-digital-credentials-20261204/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
