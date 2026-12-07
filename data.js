@@ -696,7 +696,7 @@ const linkGroups = [
             {
                 text: "SPARQL 1.2 RL",
                 href: "https://htmlspecs.com/sparql12-rl/",
-                src: "https://www.w3.org/TR/2026/WD-sparql12-rl-20261126/",
+                src: "https://www.w3.org/TR/2026/WD-sparql12-rl-20261207/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
