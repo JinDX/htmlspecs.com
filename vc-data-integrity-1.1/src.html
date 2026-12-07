@@ -175,7 +175,7 @@ table.simple tbody tr:last-of-type {
 </style>
 
 <meta name="color-scheme" content="light">
-<meta name="revision" content="b87287a3b44f026e4f94e0f71fcab4e82bbfaac7">
+<meta name="revision" content="821842fb6bea965f529b2c3e5b16b25b1ecd75dd">
 <meta name="description" content="This specification describes mechanisms for ensuring the authenticity and
 integrity of verifiable credentials and similar types of constrained digital
 documents using cryptography, especially through the use of digital
@@ -429,7 +429,7 @@ li.sd-jwt-tab {
   "specStatus": "WD",
   "shortName": "vc-data-integrity-1.1",
   "subtitle": "Securing the Integrity of Verifiable Credential Data",
-  "previousPublishDate": "2026-12-04",
+  "previousPublishDate": "2026-12-05",
   "previousMaturity": "WD",
   "edDraftURI": "https://w3c.github.io/vc-data-integrity/",
   "errata": "https://w3c.github.io/vc-data-integrity/errata.html",
@@ -698,10 +698,10 @@ li.sd-jwt-tab {
       ]
     }
   ],
-  "gitRevision": "b87287a3b44f026e4f94e0f71fcab4e82bbfaac7",
-  "publishDate": "2026-12-05",
-  "publishISODate": "2026-12-05T00:00:00.000Z",
-  "generatedSubtitle": "W3C Working Draft 05 December 2026"
+  "gitRevision": "821842fb6bea965f529b2c3e5b16b25b1ecd75dd",
+  "publishDate": "2026-12-07",
+  "publishISODate": "2026-12-07T00:00:00.000Z",
+  "generatedSubtitle": "W3C Working Draft 07 December 2026"
 }</script>
 <link rel="stylesheet" href="https://www.w3.org/StyleSheets/TR/2021/W3C-WD">
 <link rel="stylesheet" href="https://www.w3.org/StyleSheets/TR/2021/dark.css" disabled=""></head>
@@ -709,12 +709,12 @@ li.sd-jwt-tab {
     <p class="logos"><a class="logo" href="https://www.w3.org/"><img crossorigin="" alt="W3C" height="48" src="https://www.w3.org/StyleSheets/TR/2021/logos/W3C" width="72">
   </a></p>
     <h1 id="title" class="title">Verifiable Credential Data Integrity 1.1</h1> <h2 id="subtitle" class="subtitle">Securing the Integrity of Verifiable Credential Data</h2>
-    <p id="w3c-state"><a href="https://www.w3.org/standards/types#WD">W3C Working Draft</a> <time class="dt-published" datetime="2026-12-05">05 December 2026</time></p>
+    <p id="w3c-state"><a href="https://www.w3.org/standards/types#WD">W3C Working Draft</a> <time class="dt-published" datetime="2026-12-07">07 December 2026</time></p>
     <details open="">
       <summary>More details about this document</summary>
       <dl>
         <dt>This version:</dt><dd>
-                  <a class="u-url" href="https://www.w3.org/TR/2026/WD-vc-data-integrity-1.1-20261205/">https://www.w3.org/TR/2026/WD-vc-data-integrity-1.1-20261205/</a>
+                  <a class="u-url" href="https://www.w3.org/TR/2026/WD-vc-data-integrity-1.1-20261207/">https://www.w3.org/TR/2026/WD-vc-data-integrity-1.1-20261207/</a>
                 </dd>
         <dt>Latest published version:</dt><dd>
                   <a href="https://www.w3.org/TR/vc-data-integrity-1.1/">https://www.w3.org/TR/vc-data-integrity-1.1/</a>
@@ -3102,9 +3102,10 @@ proof encoding.
           <p>
 The following algorithm specifies how to create a <a data-link-type="dfn|abstract-op" href="#dfn-data-integrity-proof" class="internalDFN" id="ref-for-dfn-data-integrity-proof-13">data integrity proof</a> given
 an <a href="#dfn-unsecured-data-document" class="internalDFN" data-link-type="dfn" id="ref-for-dfn-unsecured-data-document-1">unsecured data document</a> and properly specified cryptosuite.
-The choice of cryptosuite sets the values of <var>canonScheme</var>,
-<var>hashName</var>, <var>sigFunc</var>, <var>verifyFunc</var>, and <var>proofEncoding</var>, which are used
-in the algorithm below. Additional required inputs are an
+The choice of cryptosuite sets the values of <var>cryptosuiteName</var>, <var>canonScheme</var>,
+<var>hashName</var>, <var>sigFunc</var>, <var>verifyFunc</var>, <var>proofEncoding</var>, and <var>injectContext</var>,
+which are used in the algorithm below. <var>injectContext</var> is a boolean that is
+<code>false</code> unless the cryptosuite specifies otherwise. Additional required inputs are an
 <a href="#dfn-unsecured-data-document" class="internalDFN" data-link-type="dfn" id="ref-for-dfn-unsecured-data-document-2">unsecured data document</a> (<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map">map</a> <var>unsecuredDocument</var>), and a set of proof
 options (<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map">map</a> <var>options</var>). A <a data-link-type="dfn|abstract-op" href="#dfn-data-integrity-proof" class="internalDFN" id="ref-for-dfn-data-integrity-proof-14">data integrity proof</a> (<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map">map</a>), or an error,
 is produced as output.
@@ -3115,15 +3116,19 @@ is produced as output.
 Let <var>proof</var> be a clone of the proof options, <var>options</var>.
                 </li>
                 <li>
+        If <var>injectContext</var> is <code>true</code> and <var>unsecuredDocument</var>.|@context| is
+        present, set <var>proof</var>.|@context| to <var>unsecuredDocument</var>.|@context|.
+                </li>
+                <li>
         Let <var>proofConfig</var> be the result of running the algorithm in
         Section <a href="#ProofConfigurationAlg" data-matched-text="[[[#ProofConfigurationAlg]]]" class="sec-ref"><bdi class="secno">4.2.4.2 </bdi>Proof Configuration</a> with
-        <var>options</var>, the <var>cypherSuiteName</var>, <var>canonScheme</var>, and <var>hashName</var>
-        passed as parameters.
+        <var>options</var>, <var>unsecuredDocument</var>, <var>cryptosuiteName</var>, <var>canonScheme</var>, and
+        <var>hashName</var> passed as parameters.
                 </li>
                 <li>
         Let <var>transformedData</var> be the result of running the algorithm in Section
-        <a href="#TransformationAlg" data-matched-text="[[[#TransformationAlg]]]" class="sec-ref"><bdi class="secno">4.2.4.3 </bdi>Transformation</a> with <var>unsecuredDocument</var>, <var>options</var>, the
-        <var>cypherSuiteName</var>, <var>canonScheme</var>, and <var>hashName</var> passed as parameters.
+        <a href="#TransformationAlg" data-matched-text="[[[#TransformationAlg]]]" class="sec-ref"><bdi class="secno">4.2.4.3 </bdi>Transformation</a> with <var>unsecuredDocument</var>, <var>options</var>,
+        <var>cryptosuiteName</var>, <var>canonScheme</var>, and <var>hashName</var> passed as parameters.
                 </li>
                 <li>
         Let <var>hashData</var> be the result of running the algorithm in Section
@@ -3181,27 +3186,42 @@ Let <var>proof</var> be a clone of the proof options, <var>options</var>.
                 <li>
         Set <var>cryptosuiteName</var> to <var>securedDocument</var>.<var>proof</var>.<var>cryptosuite</var>,
         which must be one of specified cryptosuites.
-        From the cryptosuite specification, set the values of <var>canonScheme</var>, <var>hashName</var>,
-        <var>verifyFunc</var>, and <var>proofEncode</var>.
+        From the cryptosuite specification, set the values of <var>canonScheme</var>,
+        <var>hashName</var>, <var>verifyFunc</var>, <var>proofEncoding</var>, and <var>hoistContext</var>.
+        <var>hoistContext</var> is a boolean that is <code>false</code> unless the cryptosuite
+        specifies otherwise.
                 </li>
                 <li>
         Let <var>proofBytes</var> be the
         <a href="https://www.w3.org/TR/cid-1.0/#multibase-0">Multibase decoded base64-url
-        value</a> in <var>securedDocument</var>.<var>proof</var>.<var>proofValue</var> if <var>proofEncode</var> is
+        value</a> in <var>securedDocument</var>.<var>proof</var>.<var>proofValue</var> if <var>proofEncoding</var> is
         <code>base64</code> otherwise let <var>proofBytes</var> be the
         <a href="https://www.w3.org/TR/cid-1.0/#multibase-0">Multibase decoded base58-btc
         value</a>.
                 </li>
                 <li>
+        If <var>hoistContext</var> is <code>true</code> and <var>proofOptions</var>.|@context| exists:
+                  <ol class="algorithm">
+                    <li>
+        Check that <var>securedDocument</var>.|@context| starts with all values
+        contained in <var>proofOptions</var>.|@context|, in the same order. Otherwise,
+        set <var>verified</var> to <code>false</code> and skip to the last step.
+                    </li>
+                    <li>
+        Set <var>unsecuredDocument</var>.|@context| equal to <var>proofOptions</var>.|@context|.
+                    </li>
+                  </ol>
+                </li>
+                <li>
         Let <var>transformedData</var> be the result of running the algorithm in Section
-        <a href="#TransformationAlg" data-matched-text="[[[#TransformationAlg]]]" class="sec-ref"><bdi class="secno">4.2.4.3 </bdi>Transformation</a> with <var>unsecuredDocument</var>,
-        and <var>cypherSuiteName</var>,
-        <var>canonScheme</var>, and <var>hashName</var> <var>proofOptions</var> passed as parameters.
+        <a href="#TransformationAlg" data-matched-text="[[[#TransformationAlg]]]" class="sec-ref"><bdi class="secno">4.2.4.3 </bdi>Transformation</a> with <var>unsecuredDocument</var>, <var>proofOptions</var>,
+        <var>cryptosuiteName</var>, <var>canonScheme</var>, and <var>hashName</var> passed as parameters.
                 </li>
                 <li>
         Let <var>proofConfig</var> be the result of running the algorithm in
-        Section <a href="#ProofConfigurationAlg" data-matched-text="[[[#ProofConfigurationAlg]]]" class="sec-ref"><bdi class="secno">4.2.4.2 </bdi>Proof Configuration</a> with <var>options</var>, <var>cypherSuiteName</var>,
-        <var>canonScheme</var>, and <var>hashName</var> passed as parameters.
+        Section <a href="#ProofConfigurationAlg" data-matched-text="[[[#ProofConfigurationAlg]]]" class="sec-ref"><bdi class="secno">4.2.4.2 </bdi>Proof Configuration</a> with <var>proofOptions</var>,
+        <var>unsecuredDocument</var>, <var>cryptosuiteName</var>, <var>canonScheme</var>, and <var>hashName</var>
+        passed as parameters.
                 </li>
                 <li>
         Let <var>hashData</var> be the result of running the algorithm in Section
@@ -3224,6 +3244,14 @@ Let <var>proof</var> be a clone of the proof options, <var>options</var>.
                 </dl>
                 </li>
                 </ol>
+
+                <div class="note" role="note" id="issue-container-generatedID-7"><div class="note-title marker" id="h-note-6"><span>Note</span></div><p class="">
+        A cryptosuite, such as one that uses the <code>jcs</code> canonicalization
+        scheme, can set <var>injectContext</var> and <var>hoistContext</var> to <code>true</code>. The proof
+        then carries the document's <code>@context</code> as it was when the proof was
+        created. A verifier checks that the secured document's <code>@context</code>
+        starts with those values, and verifies the document using them.
+                </p></div>
 
         </section>
 
@@ -3320,8 +3348,9 @@ Let <var>proof</var> be a clone of the proof options, <var>options</var>.
 
                 <p>
         The required inputs to this algorithm are <em>proof options</em>
-        (<var>options</var>), a <em>cryptosuite identifier</em> (<var>cryptosuite</var>), the
-        <em>canonicalization scheme </em> (<var>canonScheme</var>) and <em>hash name</em>
+        (<var>options</var>), an <a href="#dfn-unsecured-data-document" class="internalDFN" data-link-type="dfn" id="ref-for-dfn-unsecured-data-document-4">unsecured data document</a> (<var>unsecuredDocument</var>),
+        a <em>cryptosuite identifier</em> (<var>cryptosuite</var>), the
+        <em>canonicalization scheme</em> (<var>canonScheme</var>), and <em>hash name</em>
         (<var>hashName</var>). The
         <em>proof options</em> <em class="rfc2119">MUST</em> contain a type identifier
         for the
@@ -3637,8 +3666,8 @@ discussed above, and those that have approach-specific implementations.
           
           <p>
 The following algorithm specifies how to create a <a data-link-type="dfn|abstract-op" href="#dfn-data-integrity-proof" class="internalDFN" id="ref-for-dfn-data-integrity-proof-17">data integrity proof</a> given
-an <a href="#dfn-unsecured-data-document" class="internalDFN" data-link-type="dfn" id="ref-for-dfn-unsecured-data-document-4">unsecured data document</a>. Required inputs are an
-<a href="#dfn-unsecured-data-document" class="internalDFN" data-link-type="dfn" id="ref-for-dfn-unsecured-data-document-5">unsecured data document</a> (<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map">map</a> <var>unsecuredDocument</var>), and a set of proof
+an <a href="#dfn-unsecured-data-document" class="internalDFN" data-link-type="dfn" id="ref-for-dfn-unsecured-data-document-5">unsecured data document</a>. Required inputs are an
+<a href="#dfn-unsecured-data-document" class="internalDFN" data-link-type="dfn" id="ref-for-dfn-unsecured-data-document-6">unsecured data document</a> (<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map">map</a> <var>unsecuredDocument</var>), and a set of proof
 options (<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map">map</a> <var>options</var>). A <a data-link-type="dfn|abstract-op" href="#dfn-data-integrity-proof" class="internalDFN" id="ref-for-dfn-data-integrity-proof-18">data integrity proof</a> (<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map">map</a>), or an error,
 is produced as output.
           </p>
@@ -4446,7 +4475,7 @@ Return <var>salts</var>.
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-7"><div class="note-title marker" id="h-note-6"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-8"><div class="note-title marker" id="h-note-7"><span>Note</span></div><p class="">
 This construction is a stateless, per-index pseudorandom function (modeled on
 the [<cite><a class="bibref" data-link-type="biblio" href="#bib-nist-sp-800-108" title="Recommendation for Key Derivation Using Pseudorandom Functions">NIST-SP-800-108</a></cite>] HMAC KDF counter mode; the reference is informative).
 The fixed-width <code>uint64be(i)</code> makes the input encoding unambiguous and
@@ -4456,7 +4485,7 @@ single-use key, no
 domain-separation label is needed. <code>salts[i]</code> depends only on
 (<var>saltSeed</var>, <var>i</var>). Salts are PRF outputs (randomized input), not signatures.
           </p></div>
-          <div class="note" id="issue-container-generatedID-8"><div class="ednote-title marker" id="h-ednote-0"><span>Editor's note</span></div><p class="">
+          <div class="note" id="issue-container-generatedID-9"><div class="ednote-title marker" id="h-ednote-0"><span>Editor's note</span></div><p class="">
 The choice of a plain HMAC construction over a NIST SP 800-90A HMAC-DRBG was
 settled in issue #372: the requirement is essentially a stateless, per-index
 PRF; a DRBG's state machine, reseeding, and forward-secrecy machinery are of no
@@ -4521,7 +4550,7 @@ of two strictly less than b − a:
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-9"><div class="note-title marker" id="h-note-7"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-10"><div class="note-title marker" id="h-note-8"><span>Note</span></div><p class="">
 This composition is byte-for-byte identical to applying [<cite><a class="bibref" data-link-type="biblio" href="#bib-rfc9162" title="Certificate Transparency Version 2.0">RFC9162</a></cite>] Section
 2.1.1 directly to the raw leaf data. In [<cite><a class="bibref" data-link-type="biblio" href="#bib-rfc9162" title="Certificate Transparency Version 2.0">RFC9162</a></cite>] terms, the leaf hash is the
 hash of the <code>0x00</code> prefix followed by the raw leaf data; here that raw leaf data
@@ -4569,7 +4598,7 @@ The shape is a node whose left subtree covers the leaf range <code>[0, k)</code>
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-10"><div class="note-title marker" id="h-note-8"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-11"><div class="note-title marker" id="h-note-9"><span>Note</span></div><p class="">
 This is consistent with [<cite><a class="bibref" data-link-type="biblio" href="#bib-rfc9162" title="Certificate Transparency Version 2.0">RFC9162</a></cite>] Section 2.1.1 — the shape is a function of
 the leaf count alone; there is no padding and no last-node duplication. As a
 consequence, the leaves of <var>treeSize</var> decompose into maximal subtrees whose
@@ -4577,7 +4606,7 @@ leaf counts are the set bits of the binary representation of <var>treeSize</var>
 arranged left to right (e.g., N = 21 results in 16 + 4 + 1) — each such piece
 is a perfect subtree.
           </p></div>
-          <div class="note" role="note" id="issue-container-generatedID-11"><div class="note-title marker" id="h-note-9"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-12"><div class="note-title marker" id="h-note-10"><span>Note</span></div><p class="">
 Following the reference implementation, internal nodes covering the leaf range
 <code>[a, b)</code> may be written <code>N_a_b</code>, and leaves may be written <code>Leaf_j</code>. These
 names are explanatory only — implementations need not use them — but they make
@@ -4643,7 +4672,7 @@ Return <var>saltedHashData</var>.
             </li>
           </ol>
 
-          <div class="note" id="issue-container-generatedID-12"><div class="ednote-title marker" id="h-ednote-1"><span>Editor's note</span></div><p class="">
+          <div class="note" id="issue-container-generatedID-13"><div class="ednote-title marker" id="h-ednote-1"><span>Editor's note</span></div><p class="">
 To do: provide background on <em>cryptographic random number generation</em> in the
 security considerations section. For example cite appropriate references such as
 NIST SP-800-90A,B,C documents and/or BSI AIS 20 and AIS 31 documents.
@@ -4700,7 +4729,7 @@ The output order is depth-first, left subtree before right subtree.
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-13"><div class="note-title marker" id="h-note-10"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-14"><div class="note-title marker" id="h-note-11"><span>Note</span></div><p class="">
 The following invariants hold; implementations are encouraged to self-check
 them. Every element of <var>subtreeProof</var> is the root of a maximal
 fully-undisclosed subtree (following the tree shape of
@@ -4796,7 +4825,7 @@ Return the value produced by step 4 as <var>reconstructedRoot</var>.
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-14"><div class="note-title marker" id="h-note-11"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-15"><div class="note-title marker" id="h-note-12"><span>Note</span></div><p class="">
 The correctness of emitting hashes without position information relies on two
 properties: (1) the tree shape is uniquely determined by <var>treeSize</var>
 (<a href="#ComputeTreeShape" data-matched-text="[[[#ComputeTreeShape]]]" class="sec-ref"><bdi class="secno">4.6.3 </bdi>ComputeTreeShape</a>), and (2) <var>treeSize</var> is covered by the base signature
@@ -4874,7 +4903,7 @@ Return <var>proofValue</var> as <em>proof bytes</em>.
             </li>
           </ol>
 
-          <div class="note" id="issue-container-generatedID-15"><div class="ednote-title marker" id="h-ednote-2"><span>Editor's note</span></div><p class="">
+          <div class="note" id="issue-container-generatedID-16"><div class="ednote-title marker" id="h-ednote-2"><span>Editor's note</span></div><p class="">
 The SHoC approach base proof header bytes 0xd9, 0x5d, and 0x12 were chosen
 to not collide with any of the [<cite><a class="bibref" data-link-type="biblio" href="#bib-vc-di-ecdsa" title="Data Integrity ECDSA Cryptosuites v1.0">VC-DI-ECDSA</a></cite>] or [<cite><a class="bibref" data-link-type="biblio" href="#bib-vc-di-bbs" title="Data Integrity BBS Cryptosuites v1.0">VC-DI-BBS</a></cite>] values. They are
 currently tentative.
@@ -5003,7 +5032,7 @@ starting with "<code>u</code>" and ending with the base64url-no-pad-encoded valu
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-16"><div class="note-title marker" id="h-note-12"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-17"><div class="note-title marker" id="h-note-13"><span>Note</span></div><p class="">
 The holder derives all salts locally from <var>saltSeed</var>. Only the salts of
 disclosed leaves (<var>filteredSalts</var>) go into the derived proof. The <var>saltSeed</var>
 itself <em class="rfc2119">MUST NOT</em> appear in the derived proof or in any structure reaching the
@@ -5013,7 +5042,7 @@ dictionary attacks against low-entropy undisclosed claims. The holder <em class=
 possess the full document — together with the base proof — to produce a derived
 proof.
           </p></div>
-          <div class="note" id="issue-container-generatedID-17"><div class="ednote-title marker" id="h-ednote-3"><span>Editor's note</span></div><p class="">
+          <div class="note" id="issue-container-generatedID-18"><div class="ednote-title marker" id="h-ednote-3"><span>Editor's note</span></div><p class="">
 The SHoC approach derived proof header bytes <code>0xd9</code>, <code>0x5d</code>, and <code>0x13</code>
 were chosen to not conflict with values used by [<cite><a class="bibref" data-link-type="biblio" href="#bib-vc-di-ecdsa" title="Data Integrity ECDSA Cryptosuites v1.0">VC-DI-ECDSA</a></cite>] and
 [<cite><a class="bibref" data-link-type="biblio" href="#bib-vc-di-bbs" title="Data Integrity BBS Cryptosuites v1.0">VC-DI-BBS</a></cite>] and are tentative.
@@ -5178,7 +5207,7 @@ Return <var>verified</var>.
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-18"><div class="note-title marker" id="h-note-13"><span>Note</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-19"><div class="note-title marker" id="h-note-14"><span>Note</span></div><p class="">
 The positional pairing in step 4 relies on an order-stability property: the
 relative canonical order of the disclosed non-mandatory statements in the
 presented document <em class="rfc2119">MUST</em> match their relative order at issuance, so that the
@@ -5380,7 +5409,7 @@ Return <var>labelMapFactoryFunction</var>.
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-19"><div class="note-title marker" id="h-note-14"><span>Note</span></div><p class="informative">
+          <div class="note" role="note" id="issue-container-generatedID-20"><div class="note-title marker" id="h-note-15"><span>Note</span></div><p class="informative">
 It should be noted that step 1.2 in the above algorithm is identical to step 1.2
 in <a href="https://www.w3.org/TR/vc-di-ecdsa/#createhmacidlabelmapfunction">
 Section 3.3.4 <code>createHmacIdLabelMapFunction</code></a> of [<cite><a class="bibref" data-link-type="biblio" href="#bib-di-ecdsa" title="The Elliptic Curve Digital Signature Algorithm Cryptosuites v1.0">DI-ECDSA</a></cite>],
@@ -5439,7 +5468,7 @@ Return <var>labelMapFactoryFunction</var>.
             </li>
           </ol>
 
-          <div class="note" role="note" id="issue-container-generatedID-20"><div class="note-title marker" id="h-note-15"><span>Note</span><span class="issue-label">: Other algorithms are possible</span></div><p class="">
+          <div class="note" role="note" id="issue-container-generatedID-21"><div class="note-title marker" id="h-note-16"><span>Note</span><span class="issue-label">: Other algorithms are possible</span></div><p class="">
 A different primitive could be created that returned a label map factory
 function that would instead sort the resulting HMAC digests and assign labels
 in the produced label map using a prefix and integers based on their sorted
@@ -8281,7 +8310,9 @@ Brent Zundel.
     </li><li>
       <a href="#ref-for-dfn-unsecured-data-document-3" title="§ 4.2.3 Verify Proof">§ 4.2.3 Verify Proof</a> 
     </li><li>
-      <a href="#ref-for-dfn-unsecured-data-document-4" title="§ 4.3.2 Create Base Proof">§ 4.3.2 Create Base Proof</a> <a href="#ref-for-dfn-unsecured-data-document-5" title="Reference 2">(2)</a> 
+      <a href="#ref-for-dfn-unsecured-data-document-4" title="§ 4.2.4.2 Proof Configuration">§ 4.2.4.2 Proof Configuration</a> 
+    </li><li>
+      <a href="#ref-for-dfn-unsecured-data-document-5" title="§ 4.3.2 Create Base Proof">§ 4.3.2 Create Base Proof</a> <a href="#ref-for-dfn-unsecured-data-document-6" title="Reference 2">(2)</a> 
     </li>
   </ul> <p><b id="dfn-panel-lt-heading-dfn-unsecured-data-document">Possible linking syntaxes:</b></p><ul class="dfn-panel-lt" aria-labelledby="dfn-panel-lt-heading-dfn-unsecured-data-document">
       <li><button type="button" class="dfn-panel-copy-btn">
