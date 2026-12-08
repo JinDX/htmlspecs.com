@@ -948,7 +948,7 @@ const linkGroups = [
                 text: "Fetch",
                 href: "https://htmlspecs.com/fetch/",
                 src: "https://fetch.spec.whatwg.org/",
-                "last-modified": "Mon, 07 Dec 2026 21:04:34 GMT",
+                "last-modified": "Tue, 08 Dec 2026 12:57:51 GMT",
                 lang: "cjk",
                 state: "LS"
             },
