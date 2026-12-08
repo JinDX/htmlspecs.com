@@ -36,7 +36,7 @@ const linkGroups = [
                 text: "HTML",
                 href: "https://htmlspecs.com/",
                 src: "https://html.spec.whatwg.org/",
-                "last-modified": "Mon, 07 Dec 2026 19:39:04 GMT",
+                "last-modified": "Tue, 08 Dec 2026 11:23:33 GMT",
                 lang: "cjk",
                 state: "LS"
             },
