@@ -1964,15 +1964,16 @@
                 要尝试<dfn>abort a pending write operation</dfn>，执行以下步骤：
                 <ol class=algorithm>
                     <li>
-                        如果不存在<a>pending write tuple</a> |tuple|，则中止这些步骤。
+                        如果不存在<a>待处理的写入元组</a> |tuple|，则中止这些步骤。
                     </li>
                     <li>
-                        如果 |tuple| 的 writer 已经启动了正在进行的 NFC 数据传输，则中止这些步骤。
+                        如果 |tuple| 的 writer 已经启动了正在进行的 NFC 数据传输，
+                        则中止这些步骤。
                     </li>
                     <li>
-                        使用 {{"AbortError"}} 拒绝 |tuple| 的 promise，并中止这些步骤。
+                        使用 {{"AbortError"}} 拒绝 |tuple| 的承诺，并中止这些步骤。
                         <p class=note>
-                            拒绝该 promise 将清除 <a>pending write tuple</a>。
+                            如果<a>待处理的写入元组</a>仍持有该承诺，拒绝该承诺将清除它。
                         </p>
                     </li>
                 </ol>
@@ -1985,15 +1986,18 @@
                 要尝试<dfn>abort a pending make read-only operation</dfn>，执行以下步骤：
                 <ol class=algorithm>
                     <li>
-                        如果不存在<a>pending makeReadOnly tuple</a> |tuple|，则中止这些步骤。
+                        如果不存在<a>待处理的makeReadOnly元组</a> |tuple|，则中止这些步骤。
                     </li>
                     <li>
-                        如果 |tuple| 的 writer 已经将某个 NFC 标签永久设为只读，则中止这些步骤。
+                        如果|tuple|的写入器已将NFC标签永久设为只读，
+                        则中止这些步骤。
                     </li>
                     <li>
-                        使用 {{"AbortError"}} 拒绝 |tuple| 的 promise，并中止这些步骤。
+                        使用 {{"AbortError"}} 拒绝|tuple|的承诺
+                        并中止这些步骤。
                         <p class=note>
-                            拒绝该 promise 将清除 <a>pending makeReadOnly tuple</a>。
+                            拒绝该承诺将清除<a>待处理的makeReadOnly元组</a>
+                            如果该元组仍持有该承诺。
                         </p>
                     </li>
                 </ol>
@@ -2078,88 +2082,108 @@
             <section>
                 <h3><strong>write()</strong> 方法</h3>
                 <div id="steps-write">
-                    当调用
-                    <dfn>NDEFReader.write</dfn> 方法时，必须运行 <dfn>write a message</dfn> 算法：
+                    当
+                    <dfn>NDEFReader.write</dfn> 方法被调用时，必须运行
+                    <dfn>写入消息</dfn> 算法：
                     <ol class=algorithm>
                         <li>
-                            令 |p:Promise| 为一个新的 {{Promise}} 对象。
+                            令|p:Promise|为一个新的{{Promise}}对象。
                         </li>
                         <li>
-                            如果当前未在当前激活的 <a>top-level browsing context</a> 中执行，则以 {{"InvalidStateError"}} 拒绝 |p| 并返回 |p|。
+                            如果当前未在当前活动的<a>顶级
+                                浏览上下文</a>中执行，则使用 {{"InvalidStateError"}} 拒绝|p|并
+                            返回|p|。
                         </li>
                         <li>
-                            令 |message:NDEFMessageSource| 为第一个参数。
+                            令|message:NDEFMessageSource|为第一个参数。
                         </li>
                         <li>
-                            令 |options:NDEFWriteOptions| 为第二个参数。
+                            令|options:NDEFWriteOptions|为第二个参数。
                         </li>
                         <li>
-                            令 |signal:AbortSignal| 为 |options| 中同名字典成员（若存在），否则为 null。
+                            如果存在同名的|options|字典成员，则令|signal:AbortSignal|为该成员；
+                            否则为null。
                         </li>
                         <li>
-                            若 |signal| 已被 [= AbortSignal/aborted =]，则以 |signal| 的 [=AbortSignal/abort reason=] 拒绝 |p|
-                            并返回 |p|。
+                            如果|signal|为[= AbortSignal/aborted =]，则使用|signal|的[=AbortSignal/abort reason=]拒绝|p|
+                            并返回|p|。
                         </li>
                         <li>
-                            若 |signal| 非 null，则<a data-cite="dom#abortsignal-abort-algorithms">向 |signal| 添加以下中止步骤</a>：
+                            如果|signal|不为null，则将以下中止步骤
+                            <a data-cite="dom#abortsignal-abort-algorithms">
+                                添加</a>到|signal|：
                             <ol>
                                 <li>
-                                    在<a>environment settings object</a> 上运行 <a>abort a pending write operation</a>。
+                                    对<a>环境设置对象</a>运行<a>中止待处理的写入操作</a>。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            [=promise/React=] 至 |p|：
+                            对|p|执行[=promise/React=]：
                             <ol>
                                 <li>
-                                    若 |p| 已 settle（履行或拒绝），则清除（若存在的）<a>pending write tuple</a>。
+                                    如果|p|已敲定（已兑现或已拒绝），并且存在一个
+                                    <a>待处理的写入元组</a>，其承诺为|p|，则清除该
+                                    <a>待处理的写入元组</a>。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            返回 |p| 并<a>in parallel</a> 运行以下步骤：
+                            返回|p|，并<a>并行</a>运行以下步骤：
                             <ol>
                                 <li>
-                                    若 <a>obtain permission</a> 步骤返回 false，则以 {{"NotAllowedError"}} 拒绝 |p| 并中止这些步骤。
+                                    如果<a>获取许可</a>步骤返回false，则使用
+                                    {{"NotAllowedError"}}拒绝|p|，并中止这些步骤。
                                 </li>
                                 <li>
-                                    若不存在底层 <a>NFC Adapter</a>，或无法建立连接，则以 {{"NotSupportedError"}} 拒绝 |p| 并中止这些步骤。
+                                    如果不存在底层<a>NFC适配器</a>，或者无法建立连接，则使用
+                                    {{"NotSupportedError"}}拒绝|p|，并中止这些步骤。
                                 </li>
                                 <li>
-                                    若 UA 不允许访问底层 <a>NFC Adapter</a>（例如用户偏好），则以 {{"NotReadableError"}} 拒绝 |p| 并中止这些步骤。
+                                    如果不允许UA访问底层<a>NFC适配器</a>
+                                    （例如，用户偏好设置），则使用
+                                    {{"NotReadableError"}}拒绝|p|，并中止这些步骤。
                                 </li>
                                 <li>
-                                    若底层 <a>NFC Adapter</a> 不支持推送数据，则以 {{"NotSupportedError"}} 拒绝 |p| 并中止这些步骤。
+                                    如果底层<a>NFC适配器</a>不支持推送数据，则使用
+                                    {{"NotSupportedError"}}拒绝|p|，
+                                    并中止这些步骤。
                                 </li>
                                 <li>
-                                    实现可以（MAY）以 {{"NotSupportedError"}} 拒绝 |p| 并中止这些步骤。
+                                    实现可以使用
+                                    {{"NotSupportedError"}}拒绝|p|，并中止这些步骤。
                                     <p class="note">
-                                        UA 可能在此时中止写入。终止的原因属于实现细节。例如，实现可能无法支持所请求的操作。
+                                        UA可能会在此时中止消息写入。终止原因属于实现细节。例如，
+                                        实现可能无法支持所请求的操作。
                                     </p>
                                 </li>
                                 <li>
-                                    令 |output| 表示将由 UA 创建的 <a>NDEF message</a>，其为用 |message|、`""` 和 `0` 调用 <a>create
-                                        NDEF message</a> 的结果。若抛出异常，则以该异常拒绝 |p| 并中止这些步骤。
+                                    令|output|为UA调用<a>NDEF消息</a>
+                                    创建算法的结果表示法，该算法通过调用
+                                    <a>创建NDEF消息</a>并传入|message|、`""`和`0`来运行。
+                                    如果这会抛出异常，则使用该
+                                    异常拒绝|p|，并中止这些步骤。
                                 </li>
                                 <li>
-                                    尝试 <a>abort a pending write operation</a>。
+                                    尝试<a>中止待处理的写入操作</a>。
                                     <p class="note">
-                                        一次写入会替换所有先前配置的写入操作。
+                                        一次写入会替换此前配置的所有写入操作。
                                     </p>
                                 </li>
                                 <li>
-                                    将 `this`.<a>[[\WriteOptions]]</a> 设为 |options|。
+                                    将`this`.<a>[[\WriteOptions]]</a>设为|options|。
                                 </li>
                                 <li>
-                                    将 `this`.<a>[[\WriteMessage]]</a> 设为 |output|。
+                                    将`this`.<a>[[\WriteMessage]]</a>设为|output|。
                                 </li>
                                 <li>
-                                    将 <a>pending write tuple</a> 设为 (`this`, |p|)。
+                                    将<a>待处理的写入元组</a>设为(|p|, `this`)。
                                 </li>
                                 <li>
-                                    每当有 <a>NFC tag</a> |device| 进入通信范围时，运行 <a>start the NFC write</a> 步骤。
+                                    每当<a>NFC标签</a>|device|进入通信范围时，运行<a>启动NFC写入</a>步骤。
                                     <p class="note">
-                                        若 <a>NFC is suspended</a>，继续等待，直到用户中止 promise 或某个 <a>NFC tag</a> 进入通信范围。
+                                        如果<a>NFC已暂停</a>，则继续等待，直到用户中止承诺或<a>NFC标签</a>进入
+                                        通信范围。
                                     </p>
                                 </li>
                             </ol>
@@ -2224,82 +2248,90 @@
         <section>
             <h3>创建 NDEF message</h3>
             <div>
-                给定 |source:NDEFMessageSource|、|context:string| 和 |recordsDepth:unsigned short|，要<dfn>create NDEF
-                    message</dfn>，执行以下步骤：
+                要<dfn>创建NDEF消息</dfn>，给定|source:NDEFMessageSource|，
+                |context:string|和|recordsDepth:unsigned short|，
+                执行以下步骤：
                 <ol class=algorithm id="create-web-nfc-message" data-link-for="NDEFMessageSource">
-                    <li>根据 |source:NDEFMessageSource| 的类型分支：
+                    <li>
+                        根据|source:NDEFMessageSource|的类型进行分支：
                         <dl>
                             <dt>{{DOMString}}</dt>
-                            <ul>
-                                <li>
-                                    令 |textRecord| 为一个 <a>NDEFRecord</a>，其初始化时 |recordType| 设为 "`text`"，|data| 设为
-                                    |source|。
-                                </li>
-                                <li>
-                                    令 |records| 为列表 « |textRecord| »。
-                                </li>
-                                <li>
-                                    将 |source| 的 records 设为 |records|。
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        令|textRecord|为一个<a>NDEFRecord</a>，初始化时将其
+                                        |recordType|设为"`text`"，并将|data|设为|source|。
+                                    </li>
+                                    <li>
+                                        令|records|为列表« |textRecord| »。
+                                    </li>
+                                    <li>
+                                        将|source|的records设为|records|。
+                                    </li>
+                                </ol>
+                            </dd>
                             <dt>{{BufferSource}}</dt>
-                            <ul>
-                                <li>
-                                    令 |mimeRecord| 为一个 <a>NDEFRecord</a>，其初始化时 |recordType| 设为 "`mime`"，|data| 设为
-                                    |source|，且 |mediaType| 设为 "`application/octet-stream`"。
-                                </li>
-                                <li>
-                                    令 |records| 为列表 « |mimeRecord| »。
-                                </li>
-                                <li>
-                                    将 |source| 的 records 设为 |records|。
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        令|mimeRecord|为一个<a>NDEFRecord</a>，初始化时将其
+                                        |recordType|设为"`mime`"，将|data|设为|source|，并将
+                                        |mediaType|设为"`application/octet-stream`"。
+                                    </li>
+                                    <li>
+                                        令|records|为列表« |mimeRecord| »。
+                                    </li>
+                                    <li>
+                                        将|source|的records设为|records|。
+                                    </li>
+                                </ol>
+                            </dd>
                             <dt>{{NDEFMessageInit}}</dt>
-                            <ul>
-                                <li>
-                                    若 |source| 的 records [= list/is empty =]，则[= exception/throw =] 一个 {{TypeError}}。
-                                </li>
-                                <li>
-                                    将 |recordsDepth| 加一。
-                                </li>
-                                <li>
-                                    若 |recordsDepth| > `32`，则[= exception/throw =] 一个 {{TypeError}}。
-                                    <aside class="note">
-                                        出于实际目的，NDEF 消息的存储空间有限，因此本规范对嵌套消息的深度设置了一个限制，开发者不太可能达到。参见 <a
-                                            href="https://github.com/w3c/web-nfc/issues/620">issue #620</a>。
-                                    </aside>
-                                </li>
-                            </ul>
-                            <dt>unmatched type</dt>
-                            <ul>
-                                <li>
-                                    [= exception/throw =] 一个 {{TypeError}}。
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        如果|source|的records[= list/is empty =]，则[= exception/throw =]
+                                        一个{{TypeError}}。
+                                    </li>
+                                    <li>
+                                        将|recordsDepth|递增一。
+                                    </li>
+                                    <li>
+                                        如果|recordsDepth| > `32`，则[= exception/throw =]一个{{TypeError}}。
+                                        <aside class="note">
+                                            出于实际考虑，可用于存储
+                                            NDEF消息的空间有限，因此本规范设定了一项限制，限制对象是
+                                            开发者不太可能达到的嵌套消息深度。请参阅<a href="https://github.com/w3c/web-nfc/issues/620">
+                                                问题 #620</a>。
+                                        </aside>
+                                    </li>
+                                </ol>
+                            </dd>
                         </dl>
                     </li>
                     <li>
-                        令 |output| 表示 UA 按这些步骤创建的 <a>NDEF message</a>。
+                        令|output|为<a>NDEF消息</a>的表示法，
+                        该消息将由UA通过这些步骤创建。
                     </li>
                     <li>
-                        [= list/For each =] |record:NDEFRecordInit| 属于<a>list</a> |source| 的 records，运行如下步骤：
+                        对<a>列表</a>|source|的records中的每个|record:NDEFRecordInit|，[= list/For each =]
+                        运行以下步骤：
                         <ol>
                             <li>
-                                令 |ndef| 为运行 <a>create NDEF record</a>（给定 |record:NDEFRecordInit|、|context| 和
-                                |recordsDepth|）的结果，或确保底层平台为 |ndef| 提供等效值。若算法抛出异常 |e|，则重新抛出 |e|。
+                                令|ndef|为运行<a>创建NDEF记录</a>所得的结果，
+                                给定|record:NDEFRecordInit|、|context|和|recordsDepth|，或者
+                                确保底层平台向|ndef|提供等效值。
                             </li>
                             <li>
-                                将 |ndef| 添加到 |output|。
+                                将|ndef|添加到|output|。
                             </li>
                         </ol>
                     </li>
                     <li>
-                        若运行 <a>check created records</a>（给定 |output| 和 |context|）抛出 |error: Error|，则将 |error|
-                        重新抛出。
+                        给定|output|和|context|，<a>检查已创建的记录</a>。
                     </li>
                     <li>
-                        返回 |output|。
+                        返回|output|。
                     </li>
                 </ol>
             </div>
@@ -2334,95 +2366,97 @@
             <section>
                 <h3>创建 NDEF record</h3>
                 <div>
-                    给定 |record:NDEFRecordInit|、|context:string| 和 |recordsDepth:unsigned short|，要<dfn>create NDEF
-                        record</dfn>，执行以下步骤：
+                    要根据|record:NDEFRecordInit|，
+                    |context:string|和|recordsDepth:unsigned short|，执行以下步骤：
                     <ol data-link-for="NDEFRecordInit">
                         <li>
-                            令 |ndef| 为 UA 将要创建的一个 <a>NDEF record</a> 的表示。
+                            令|ndef|为一个<a>NDEF记录</a>的表示形式，该记录将由UA
+                            创建。
                         </li>
                         <li>
-                            若 |record| 的 <a>id</a> 不为 undefined：
+                            如果|record|的<a>id</a>不是undefined：
                             <ul>
                                 <li>
-                                    令 |identifier| 为 |record| 的 <a>id</a>。
+                                    令|identifier|为|record|的<a>id</a>。
                                 </li>
                                 <li>
-                                    将 |ndef| 的 <a>IL field</a> 设为 `1`。
+                                    将|ndef|的<a>IL字段</a>设为`1`。
                                 </li>
                                 <li>
-                                    将 |ndef| 的 <a>ID LENGTH field</a> 设为 |identifier| 的长度。
+                                    将|ndef|的<a>ID LENGTH字段</a>设为|identifier|的长度。
                                 </li>
                                 <li>
-                                    将 |ndef| 的 <a>ID field</a> 设为 |identifier|。
+                                    将|ndef|的<a>ID字段</a>设为|identifier|。
                                 </li>
                             </ul>
                         </li>
                         <li>
-                            按 |record| 的 <a>recordType</a> 分支，使用 |record|、|ndef|、|context| 和 |recordsDepth|
-                            调用下面指定的算法并返回结果。若抛出异常 |e|，则重新抛出 |e|。
+                            根据|record|的<a>recordType</a>进行分支：
                             <dl>
                                 <dt>"`empty`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map empty record to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    返回根据|record|和|ndef|运行<a>将空记录映射到NDEF</a>
+                                    所得的结果。
+                                </dd>
                                 <dt>"`text`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map text to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    返回根据|record|和|ndef|运行<a>将文本映射到NDEF</a>
+                                    所得的结果。
+                                </dd>
                                 <dt>"`url`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map a URL to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    返回根据|record|和|ndef|运行<a>将URL映射到NDEF</a>
+                                    所得的结果。
+                                </dd>
                                 <dt>"`mime`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map binary data to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    返回根据|record|和|ndef|运行<a>将二进制数据映射到NDEF</a>
+                                    所得的结果。
+                                </dd>
                                 <dt>"`smart-poster`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map smart poster to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    返回根据|record|、|ndef|和|recordsDepth|运行<a>将智能海报映射到NDEF</a>
+                                    所得的结果。
+                                </dd>
                                 <dt>"`absolute-url`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map absolute-URL to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    返回根据|record|、|ndef|和|context|运行<a>将绝对URL映射到NDEF</a>
+                                    所得的结果。
+                                </dd>
+                                <dt>否则</dt>
+                                <dd>
+                                    <ol>
+                                        <li>
+                                            如果|record|的<a>recordType</a>以冒号
+                                            `U+003A`（`:`）开头：
+                                            <ol>
+                                                <li>
+                                                    如果|context|为`""`（即|record|不是另一个<a>NDEF记录</a>的有效负载），则[=
+                                                    exception/throw =]
+                                                    一个{{TypeError}}。
+                                                </li>
+                                                <li>
+                                                    如果对|record|的<a>recordType</a>运行
+                                                    <a>验证本地类型</a>步骤返回false，
+                                                    则[= exception/throw =]一个{{TypeError}}。
+                                                </li>
+                                                <li>
+                                                    返回根据|record|、|ndef|、
+                                                    |context|和|recordsDepth|运行<a>将本地类型映射到NDEF</a>所得的结果。
+                                                </li>
+                                            </ol>
+                                        </li>
+                                        <li>
+                                            如果对|record|的<a>recordType</a>运行<a>验证外部类型</a>
+                                            返回true，则返回根据|record|、|ndef|、
+                                            |context|和|recordsDepth|运行<a>将外部数据映射到NDEF</a>所得的结果。
+                                        </li>
+                                        <li>
+                                            否则，[= exception/throw =]一个{{TypeError}}。
+                                        </li>
+                                    </ol>
+                                </dd>
                             </dl>
-                        </li>
-                        <li>
-                            若 |record| 的 <a>recordType</a> 以冒号 `U+003A` (`:`) 开头：
-                            <ul>
-                                <li>
-                                    若 |context| 为 `""`（即 |record| 不是另一个 <a>NDEF record</a> 的有效载荷），则抛出 {{TypeError}}
-                                    异常。
-                                </li>
-                                <li>
-                                    若对 |record| 的 <a>recordType</a> 运行 <a>validate local type</a> 步骤返回 false，则
-                                    抛出 {{TypeError}} 异常。
-                                </li>
-                                <li>
-                                    返回运行 <a>map local type to NDEF</a>（给定 |record|、|ndef|、|context| 和
-                                    |recordsDepth|）的结果。若抛出异常 |e|，则重新抛出 |e|。
-                                </li>
-                            </ul>
-                        </li>
-                        <li>
-                            若对 |record| 的 <a>recordType</a> 运行 <a>validate external type</a> 返回 true，则返回 <a>map external
-                                data to NDEF</a>（给定 |record|、|ndef|、|context| 和 |recordsDepth|）的结果。若抛出异常 |e|，则将 |e|
-                            重新抛出。
-                        </li>
-                        <li>
-                            否则，[= exception/throw =] 一个 {{TypeError}} 并中止这些步骤。
                         </li>
                     </ol>
                 </div>
@@ -2472,7 +2506,8 @@
                         若 |domain| 不是一个 [=valid domain string=]，返回 false。
                     </li>
                     <li>
-                        若 |type| 包含既不是 [=ASCII alphanumeric=]、也不是以下任一字符的 [=code points=]： `U+0024` (`$`)、`U+0027` (`'`)、`U+0028`
+                        若 |type| 包含既不是 [=ASCII alphanumeric=]、也不是以下任一字符的 [=code points=]： `U+0024` (`$`)、`U+0027`
+                        (`'`)、`U+0028`
                         `LEFT PARENTHESIS` (`(`)、`U+0029` `RIGHT PARENTHESIS` (`)`)、`U+002A` (`*`)、`U+002B`
                         (`+`)、`U+002C` (`,`)、`U+002D` (`-`)、`U+002E` (`.`)、`U+003B` (`;`)、`U+003D` (`=`)、`U+0040`
                         (`@`)、`U+005F` (`_`)，则返回 false。
@@ -2544,133 +2579,142 @@
             <section>
                 <h3>将字符串映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit| 和 |ndef|，要<dfn>map text to NDEF</dfn>，执行以下步骤：
+                    要根据|record:NDEFRecordInit|和|ndef|
+                    <dfn>将文本映射到NDEF</dfn>，运行以下步骤：
                     <p class="note">
-                        当客户端特别希望以 [=well-known type record=] 写入文本时这很有用。其他选项包括使用 "`mime`" 值并显式指定文本类 <a>MIME
-                            type</a>，这有助于更好地区分，例如使用 "`text/xml`" 或 "`text/vcard`"。
+                        这很有用，尤其是客户端明确希望将文本写入一条
+                        [=well-known type record=]。
+                        另一种做法是使用值"`mime`"
+                        并明确指定<a>MIME类型</a>为文本类型，这样有助于
+                        更好地区分，例如使用"`text/xml`"时，或者
+                        "`text/vcard`"。
                     </p>
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
-                            若 |record| 的 <a>mediaType</a> 不为 undefined，[= exception/throw =] 一个 {{TypeError}}。
+                            如果|record|的<a>mediaType</a>不是undefined，
+                            则[= exception/throw =]一个{{TypeError}}。
                         </li>
                         <li>
-                            若 |record| 的 <a>data</a> 类型不是 {{DOMString}} 或 {{BufferSource}}，[= exception/throw =] 一个
-                            {{TypeError}} 并中止这些步骤。
+                            如果|record|的<a>data</a>类型既不是{{DOMString}}也不是
+                            {{BufferSource}}，则[= exception/throw =]一个{{TypeError}}并中止
+                            这些步骤。
                         </li>
                         <li>
-                            令 |documentLanguage:string| 为[=document element=] 的 <a>lang</a> 属性。
+                            令|documentLanguage:string|为[=document element=]的
+                            <a>lang</a>属性。
                         </li>
                         <li>
-                            若 |documentLanguage| 为空字符串，将其设为 "`en`"。
+                            如果|documentLanguage|是空字符串，则将其设为"`en`"。
                         </li>
                         <li>
-                            令 |language:string| 为 |record| 的 <a>lang</a>（若其 [= map/exists =]），否则设为 |documentLanguage|。
-                        </li>
-                        <li>根据 |record| 的 <a>data</a> 类型分支：
-                            <dl>
-                                <dt>{{DOMString}}</dt>
-                                <ol>
-                                    <li>
-                                        若 |record| 的 <a>encoding</a> 既非 undefined 亦非 "`utf-8`"，则[= exception/throw =] 一个
-                                        {{TypeError}} 并中止这些步骤。
-                                    </li>
-                                    <li>
-                                        令 |encoding label:string| 为 "`utf-8`"。
-                                    </li>
-                                </ol>
-                                <dt>{{BufferSource}}</dt>
-                                <ol>
-                                    <li>
-                                        令 |encoding label:string| 为 |record| 的 <a>encoding</a>（若其 [= map/exists =]），否则为
-                                        "`utf-8`"。
-                                    </li>
-                                    <li>
-                                        若 |encoding label| 不等于 "`utf-8`"、"`utf-16`"、"`utf-16le`" 或 "`utf-16be`"，则[=
-                                        exception/throw =] 一个 {{TypeError}}。
-                                    </li>
-                                </ol>
-                            </dl>
+                            如果|record|的<a>lang</a>存在[= map/exists =]，则令|language:string|为该值，
+                            否则令其为|documentLanguage|。
                         </li>
                         <li>
-                            令 |encoding name| 为从 |encoding label| <a
-                                data-cite="encoding#concept-encoding-get">obtained</a> 的 [=encoding/name|name=]。
+                            令|encoding label:string|为"`utf-8`"。
                         </li>
                         <li>
-                            令 |header:byte| 为如下构造的一个 <a>byte</a>：
+                            如果|record|的<a>data</a>类型为{{DOMString}}：
                             <ol>
                                 <li>
-                                    若 |encoding name| 等于 UTF-8，则将位 `7` 设为 `0`；否则设为 `1`。
-                                </li>
-                                <li>
-                                    将位 `6` 设为 `0`（保留）。
-                                </li>
-                                <li>
-                                    令 |languageLength:octet| 为 |language| <a>string</a> 的长度。
-                                </li>
-                                <li>
-                                    若 |languageLength| 不能存储于 6 位（|languageLength| > 63），则[= exception/throw =] 一个
-                                    {{SyntaxError}}。
-                                </li>
-                                <li>
-                                    将位 `5` 至位 `0` 设为 |languageLength|。
+                                    如果|record|的<a>encoding</a>既不是undefined也不是
+                                    "`utf-8`"，则[= exception/throw =]一个{{TypeError}}。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            令 |data:byte sequence| 为空的 [= byte sequence =]。
+                            否则：
                             <ol>
                                 <li>
-                                    将 |data| 的第一个 <a>byte</a>（位置 0）设为 |header|。
+                                    如果|record|的<a>encoding</a>存在[= map/exists =]，则将
+                                    |encoding label|设为|record|的<a>encoding</a>。
                                 </li>
                                 <li>
-                                    将位置 1（第二个 <a>byte</a>）到位置 |languageLength| 的 |data| 设为 |language|。
-                                </li>
-                                <li>根据 |record| 的 <a>data</a> 类型分支：
-                                    <dl>
-                                        <dt>{{DOMString}}</dt>
-                                        <ol>
-                                            <li>
-                                                令 |stream:byte stream| 为对 |record| 的 <a>data</a> 运行 <a>UTF-8 encode</a>
-                                                的结果 <a data-cite="encoding#concept-stream">byte stream</a>。
-                                            </li>
-                                            <li>
-                                                从 |stream| <a data-cite="encoding#concept-stream-read">Read</a> 字节到
-                                                |data|（自位置 |languageLength| + 1 起），直到 <a
-                                                    data-cite="encoding#concept-stream-read">read</a> 返回 <a
-                                                    data-cite="encoding#end-of-stream">end-of-stream</a>。
-                                            </li>
-                                        </ol>
-                                        <dt>{{BufferSource}}</dt>
-                                        <ol>
-                                            <li>
-                                                将 |record| 的 <a>data</a> 中的字节写入 |data|（自位置 |languageLength| + 1 起）。
-                                            </li>
-                                        </ol>
-                                    </dl>
+                                    如果|encoding label|不等于"`utf-8`"、"`utf-16`"、
+                                    "`utf-16le`"或"`utf-16be`"，则[= exception/throw =]一个
+                                    {{TypeError}}。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            将 |length:unsigned long| 设为 |data| 的 [=byte sequence/length=]。
+                            令|encoding name|为[=encoding/name|name=]，
+                            <a data-cite="encoding#concept-encoding-get">从</a>
+                            |encoding label|中获取。
                         </li>
                         <li>
+                            令|header:byte|为按以下方式构造的一个<a>字节</a>：
                             <ol>
                                 <li>
-                                    将 |ndef| 的 <a>TNF field</a> 设为 `1`（[=well-known type record=]）。
+                                    如果|encoding name|等于UTF-8，则将位`7`设为值
+                                    `0`，否则将其设为`1`。
                                 </li>
                                 <li>
-                                    将 |ndef| 的 <a>TYPE field</a> 设为 "`T`"（`0x54`）。
+                                    将位`6`设为值`0`（保留位）。
                                 </li>
                                 <li>
-                                    将 |ndef| 的 <a>PAYLOAD LENGTH field</a> 设为 |length|。
+                                    令|languageLength:octet|为
+                                    |language|<a>字符串</a>的长度。
                                 </li>
                                 <li>
-                                    若 |length| > `0`，将 |ndef| 的 <a>PAYLOAD field</a> 设为 |data|。
+                                    如果|languageLength|无法存储在6位中
+                                    （|languageLength| > 63），则[= exception/throw =]一个{{SyntaxError}}。
+                                </li>
+                                <li>
+                                    将从位`5`到位`0`设为|languageLength|。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            返回 |ndef|。
+                            令|data:byte sequence|为空的[= byte sequence =]。
+                            <ol>
+                                <li>
+                                    将|data|的第一个<a>字节</a>（位置0）设为|header|。
+                                </li>
+                                <li>
+                                    将|data|中从位置1（第二个<a>字节</a>）到位置|languageLength|的内容
+                                    设为|language|。
+                                </li>
+                                <li>
+                                    如果|record|的<a>data</a>类型为{{DOMString}}：
+                                    <ol>
+                                        <li>
+                                            令|stream:byte stream|为以下操作所得的
+                                            <a data-cite="encoding#concept-stream">字节流</a>：
+                                            对|record|的<a>data</a>运行<a>UTF-8编码</a>。
+                                        </li>
+                                        <li>
+                                            从|stream|中将字节<a data-cite="encoding#concept-stream-read">读取</a>
+                                            到|data|中（从位置|languageLength| + 1开始），直到
+                                            <a data-cite="encoding#concept-stream-read">读取</a>返回
+                                            <a data-cite="encoding#end-of-stream">流末尾</a>。
+                                        </li>
+                                    </ol>
+                                </li>
+                                <li>
+                                    否则，将|record|的<a>data</a>中的字节写入|data|
+                                    （从位置|languageLength| + 1开始）。
+                                </li>
+                            </ol>
+                        </li>
+                        <li>
+                            将|length:unsigned long|设为|data|的[=byte sequence/length=]。
+                        </li>
+                        <li>
+                            将|ndef|的<a>TNF字段</a>设为`1`（
+                            [=well-known type record=]）。
+                        </li>
+                        <li>
+                            将|ndef|的<a>TYPE字段</a>设为"`T`"（`0x54`）。
+                        </li>
+                        <li>
+                            将|ndef|的<a>PAYLOAD LENGTH字段</a>设为|length|。
+                        </li>
+                        <li>
+                            如果|length| > `0`，则将|ndef|的<a>PAYLOAD字段</a>
+                            设为|data|。
+                        </li>
+                        <li>
+                            返回|ndef|。
                         </li>
                     </ol>
                 </div>
@@ -3040,73 +3084,93 @@
             <section>
                 <h3><strong>makeReadOnly()</strong> 方法</h3>
                 <div id="steps-make-read-only">
-                    当调用
-                    <dfn>NDEFReader.makeReadOnly</dfn> 方法时，必须运行 <dfn>make an NFC tag permanently read-only</dfn> 算法：
+                    当
+                    <dfn>NDEFReader.makeReadOnly</dfn> 方法被调用时，必须运行
+                    <dfn>将NFC标签永久设为只读</dfn>算法：
                     <ol class=algorithm>
                         <li>
-                            令 |p:Promise| 为一个新的 {{Promise}} 对象。
+                            令|p:Promise|为一个新的{{Promise}}对象。
                         </li>
                         <li>
-                            如果当前未在当前激活的 <a>top-level browsing context</a> 中执行，则以 {{"InvalidStateError"}} 拒绝 |p| 并返回 |p|。
+                            如果当前未在当前活动的<a>顶级
+                                浏览上下文</a>中执行，则使用 {{"InvalidStateError"}} 拒绝|p|并
+                            返回|p|。
                         </li>
                         <li>
-                            令 |options:NDEFMakeReadOnlyOptions| 为第一个参数。
+                            令|options:NDEFMakeReadOnlyOptions|为第一个参数。
                         </li>
                         <li>
-                            令 |signal:AbortSignal| 为 |options| 中同名字典成员（若存在），否则为 null。
+                            令|signal:AbortSignal|为|options|中同名的字典成员
+                            （如果存在），否则为null。
                         </li>
                         <li>
-                            若 |signal| 已被 [= AbortSignal/aborted =]，则以 |signal| 的 [=AbortSignal/abort reason=] 拒绝 |p|
-                            并返回 |p|。
+                            如果|signal|为[= AbortSignal/aborted =]，则使用|signal|的
+                            [=AbortSignal/abort reason=]拒绝|p|并返回|p|。
                         </li>
                         <li>
-                            若 |signal| 非 null，则<a data-cite="dom#abortsignal-abort-algorithms">向 |signal| 添加以下中止步骤</a>：
+                            如果|signal|不为null，则将以下中止步骤
+                            <a data-cite="dom#abortsignal-abort-algorithms">
+                                添加</a>到|signal|：
                             <ol>
                                 <li>
-                                    在<a>environment settings object</a> 上运行 <a>abort a pending make read-only
-                                        operation</a>。
+                                    对<a>环境设置对象</a>运行<a>中止待处理的设为只读操作</a>。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            [=promise/React=] 至 |p|：
+                            对|p|执行[=promise/React=]：
                             <ol>
                                 <li>
-                                    若 |p| 已 settle（履行或拒绝），则清除（若存在的）<a>pending makeReadOnly tuple</a>。
+                                    如果|p|已敲定（已兑现或已拒绝），并且存在一个
+                                    <a>待处理的makeReadOnly元组</a>，其承诺为|p|，则清除该
+                                    <a>待处理的makeReadOnly元组</a>。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            返回 |p| 并<a>in parallel</a> 运行以下步骤：
+                            返回|p|，并<a>并行</a>运行以下步骤：
                             <ol>
                                 <li>
-                                    若 <a>obtain permission</a> 步骤返回 false，则以 {{"NotAllowedError"}} 拒绝 |p| 并中止这些步骤。
+                                    如果<a>获取许可</a>步骤返回false，则使用
+                                    {{"NotAllowedError"}}拒绝|p|，并中止这些步骤。
                                 </li>
                                 <li>
-                                    若不存在底层 <a>NFC Adapter</a>，或无法建立连接，则以 {{"NotSupportedError"}} 拒绝 |p| 并中止这些步骤。
+                                    如果不存在底层<a>NFC适配器</a>，或者无法建立连接，则使用
+                                    {{"NotSupportedError"}}
+                                    拒绝|p|并中止这些步骤。
                                 </li>
                                 <li>
-                                    若 UA 不允许访问底层 <a>NFC Adapter</a>（例如用户偏好），则以 {{"NotReadableError"}} 拒绝 |p| 并中止这些步骤。
+                                    如果UA不允许访问底层<a>NFC适配器</a>
+                                    （例如，用户偏好设置），则使用
+                                    {{"NotReadableError"}}
+                                    拒绝|p|并中止这些步骤。
                                 </li>
                                 <li>
-                                    实现可以（MAY）以 {{"NotSupportedError"}} 拒绝 |p| 并中止这些步骤。
+                                    实现可以使用
+                                    {{"NotSupportedError"}}
+                                    拒绝|p|并中止这些步骤。
                                     <p class="note">
-                                        UA 可能在此时中止。终止的原因属于实现细节。例如，实现可能无法支持请求的操作。
+                                        UA可能会在此时中止操作。终止原因属于实现细节。
+                                        例如，实现可能无法支持所请求的操作。
                                     </p>
                                 </li>
                                 <li>
-                                    尝试 <a>abort a pending make read-only operation</a>。
+                                    尝试<a>中止待处理的设为只读操作</a>。
                                     <p class="note">
-                                        一次只读化操作会替换所有先前配置的只读化操作。
+                                        设为只读操作会替换此前配置的所有
+                                        设为只读操作。
                                     </p>
                                 </li>
                                 <li>
-                                    将 <a>pending makeReadOnly tuple</a> 设为 (`this`, |p|)。
+                                    将<a>待处理的makeReadOnly元组</a>设为(|p|, `this`)。
                                 </li>
                                 <li>
-                                    每当有 <a>NFC tag</a> |device| 进入通信范围时，运行 <a>start the NFC make read-only</a> 步骤。
+                                    每当<a>NFC标签</a>|device|进入通信范围时，运行
+                                    <a>启动NFC只读设置</a>步骤。
                                     <p class="note">
-                                        若 <a>NFC is suspended</a>，继续等待，直到用户中止 promise 或某个 <a>NFC tag</a> 进入通信范围。
+                                        如果<a>NFC已暂停</a>，则继续等待，直到承诺被
+                                        用户中止，或<a>NFC标签</a>进入
+                                        通信范围。
                                     </p>
                                 </li>
                             </ol>
@@ -3116,33 +3180,41 @@
                 </div>
 
                 <div id="steps-start-nfc-make-read-only">
-                    要<dfn>start the NFC make read-only</dfn>，执行以下步骤：
+                    要<a>启动NFC只读设置</a>，请运行以下步骤：
                     <ol class=algorithm>
                         <li>
-                            令 |p:Promise| 为 <a>pending makeReadOnly tuple</a> 的 promise。
+                            令|p:Promise|为<a>待处理的makeReadOnly元组</a>的承诺。
                         </li>
                         <li>
-                            若近距离范围内的 <a>NFC tag</a> 不支持用于格式化的 <a>NDEF</a> 技术，则以 {{"NotSupportedError"}} 拒绝 |p| 并返回 |p|。
+                            如果邻近范围内的<a>NFC标签</a>未提供用于格式化的
+                            <a>NDEF</a>技术，则
+                            使用{{"NotSupportedError"}}拒绝|p|并
+                            返回|p|。
                         </li>
                         <li>
-                            校验<a href="#nfc-is-suspended">NFC 未被暂停</a>。
+                            验证<a href="#nfc-is-suspended">NFC未暂停</a>。
                         </li>
                         <li>
-                            若成功，则执行以下步骤：
+                            如果成功，则运行以下步骤：
                             <ol>
                                 <li>
-                                    使用与 |device| 处于通信范围内的 <a>NFC adapter</a>，将 |device| 永久设为只读。
-                                </li><li>
-                                若操作失败，以 {{"NetworkError"}} 拒绝 |p| 并中止这些步骤。
+                                    使用与|device|处于通信范围内的
+                                    <a>NFC适配器</a>，将|device|永久设为只读。
+                                </li>
+                                <li>
+                                    如果操作失败，则使用
+                                    {{"NetworkError"}}
+                                    拒绝|p|并中止这些步骤。
+                                </li>
+                                <li>
+                                    操作完成后，兑现|p|。
+                                </li>
+                                <p class="note">
+                                    此操作是单向过程，无法撤销。
+                                    NFC标签一旦被设为只读，就无法再写入。
+                                </p>
+                            </ol>
                         </li>
-                        <li>
-                            当操作完成时，resolve |p|。
-                        </li>
-                        <p class="note">
-                            此操作不可逆。一旦某个 NFC 标签被设为只读，就无法再写入。
-                        </p>
-                    </ol>
-                    </li>
                     </ol>
                 </div>
             </section>
@@ -3398,11 +3470,10 @@
                                 若 |messageEnd| 为 true，
                                 <ol>
                                     <li>
-                                        若对 |records| 和 |context| 运行 <a>check parsed records</a> 抛出 |error|，则以 |error| 拒绝
-                                        |promise| 并中止这些步骤。
+                                        给定|records|和|context|，<a>检查已解析的记录</a>。
                                     </li>
                                     <li>
-                                        否则中止这些子步骤（终止循环）。
+                                        中止这些子步骤（终止循环）。
                                     </li>
                                 </ol>
                             </li>
@@ -3451,99 +3522,121 @@
             <section>
                 <h3>解析 NDEF 记录</h3>
                 <div>
-                    给定 |ndef| 和 |context:string|，要将其解析为 |record:NDEFRecord| 的 <dfn>parse an NDEF record</dfn>，执行以下步骤：
+                    要<dfn>解析NDEF记录</dfn>，根据|ndef|和|context:string|将其解析为
+                    |record:NDEFRecord|，请运行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
-                            将 |record| 的 <a>id</a> 设为 |ndef| 的 |id:string|。
+                            将|record|的<a>id</a>设为|ndef|的|id:string|。
                         </li>
                         <li>
-                            将 |record| 的 <a>lang</a> 设为 null。
+                            将|record|的<a>lang</a>设为null。
                         </li>
                         <li>
-                            将 |record| 的 <a>encoding</a> 设为 null。
+                            将|record|的<a>encoding</a>设为null。
                         </li>
                         <li>
-                            若 |ndef| 的 |typeNameField:number|（<a>TNF field</a>）为 `0`（<a>empty record</a>）：
+                            如果|ndef|的|typeNameField:number|（<a>TNF字段</a>）为`0`
+                            （<a>空记录</a>）：
                             <ol>
                                 <li>
-                                    将 |record| 的 <a>id</a> 设为 null。
+                                    将|record|的<a>id</a>设为null。
                                 </li>
                                 <li>
-                                    将 |record| 的 <a>recordType</a> 设为 "`empty`"。
+                                    将|record|的<a>recordType</a>设为"`empty`"。
                                 </li>
                                 <li>
-                                    将 |record| 的 <a>mediaType</a> 设为 null。
+                                    将|record|的<a>mediaType</a>设为null。
                                 </li>
                                 <li>
-                                    将 |record| 的 <a>data</a> 设为 null。
+                                    将|record|的<a>data</a>设为null。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            若 |ndef| 的 |typeNameField| 为 `1`（[=well-known type record=]），则
+                            否则，如果|ndef|的|typeNameField|为`1`（[=well-known type record=]），则
                             <ol>
                                 <li>
-                                    若 |ndef| 的 |type:string| 为 <strong>"`T`"（`0x54`）</strong>，将 |record| 设为对 |ndef| 运行
-                                    <a>parse an NDEF text record</a> 的结果。
+                                    如果|ndef|的|type:string|为<strong>"`T`"（`0x54`）</strong>，
+                                    则将|record|设为运行
+                                    <a>解析NDEF文本记录</a>处理|ndef|所得的结果。
                                 </li>
                                 <li>
-                                    若 |ndef| 的 |type:string| 为 <strong>"`U`"（`0x55`）</strong>，将 |record| 设为对 |ndef| 运行
-                                    <a>parse an NDEF URL record</a> 的结果。
+                                    否则，如果|ndef|的|type:string|为<strong>"`U`"（`0x55`）</strong>，
+                                    则将|record|设为运行
+                                    <a>解析NDEF URL记录</a>处理|ndef|所得的结果。
                                 </li>
                                 <li>
-                                    若 |ndef| 的 |type:string| 为 <strong>"`Sp`"（`0x53` `0x70`）</strong>，将 |record| 设为对
-                                    |ndef| 运行 <a>parse an NDEF smart-poster record</a> 的结果。
+                                    否则，如果|ndef|的|type:string|为<strong>"`Sp`"（`0x53` `0x70`）</strong>，
+                                    则将|record|设为运行
+                                    <a>解析NDEF智能海报记录</a>处理|ndef|所得的结果。
                                 </li>
                                 <li>
-                                    若 |ndef| 的 |type:string| 为 <strong>"`s`"（`0x73`）</strong> 且 |context| 等于
-                                    `"smart-poster"`，将 |record| 设为对 |ndef| 运行 <a>parse a smart-poster size record</a>
-                                    的结果。
+                                    否则，如果|ndef|的|type:string|为<strong>"`s`"（`0x73`）</strong>
+                                    且|context|等于`"smart-poster"`，
+                                    则将|record|设为运行
+                                    <a>解析智能海报大小记录</a>处理|ndef|所得的结果。
                                 </li>
                                 <li>
-                                    若 |ndef| 的 |type:string| 为 <strong>"`t`"（`0x74`）</strong> 且 |context| 等于
-                                    `"smart-poster"`，将 |record| 设为对 |ndef| 运行 <a>parse a smart-poster type record</a>
-                                    的结果。
+                                    否则，如果|ndef|的|type:string|为<strong>"`t`"（`0x74`）</strong>
+                                    且|context|等于`"smart-poster"`，
+                                    则将|record|设为运行
+                                    <a>解析智能海报类型记录</a>处理|ndef|所得的结果。
                                 </li>
                                 <li>
-                                    若 |ndef| 的 |type:string| 为 <strong>"`act`"（`0x61` `0x63` `0x74`）</strong> 且
-                                    |context| 等于 `"smart-poster"`，将 |record| 设为对 |ndef| 运行 <a>parse a smart-poster
-                                        action record</a> 的结果。
+                                    否则，如果|ndef|的|type:string|为<strong>"`act`"（`0x61` `0x63` `0x74`)
+                                    </strong>且|context|等于`"smart-poster"`，
+                                    则将|record|设为运行
+                                    <a>解析智能海报操作记录</a>处理|ndef|所得的结果。
                                 </li>
                                 <li>
-                                    若对 |ndef| 的 |type:string| 运行 <a>validate local type</a> 步骤返回 true，
+                                    否则，如果对|ndef|的|type:string|运行
+                                    <a>验证本地类型</a>步骤返回true，
                                     <ol>
                                         <li>
-                                            若 |context| 不是 `"external"` 或 `"smart-poster"`，[= exception/throw =] 一个
-                                            {{TypeError}}。
+                                            如果|context|既不是`"external"`也不是`"smart-poster"`，
+                                            则[= exception/throw =]一个{{TypeError}}。
                                         </li>
                                         <li>
-                                            将 |record| 设为对 |ndef| 运行 <a>parse a local type record</a> 的结果。
+                                            将|record|设为运行
+                                            <a>解析本地类型记录</a>处理|ndef|所得的结果。
                                         </li>
                                     </ol>
                                 </li>
                                 <li>
-                                    否则 [= exception/throw =] 一个 {{TypeError}}。
+                                    否则[= exception/throw =]一个{{TypeError}}。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            若 |ndef| 的 |typeNameField| 为 `2`（<a>MIME type record</a>），则将 |record| 设为对 |ndef| 运行 <a>parse
-                                an NDEF MIME type record</a> 的结果，或确保底层平台为 |record| 对象的属性提供等效的值。
+                            否则，如果|ndef|的|typeNameField|为`2`（<a>MIME类型记录</a>），则
+                            将|record|设为运行
+                            <a>解析NDEF MIME类型记录</a>处理|ndef|所得的结果，或者确保
+                            底层平台提供的等效值与|record|
+                            对象的属性相同。
                         </li>
                         <li>
-                            若 |ndef| 的 |typeNameField| 为 `3`（<a>absolute-URL record</a>），则将 |record| 设为对 |ndef| 运行
-                            <a>parse an NDEF absolute-URL record</a> 的结果。
+                            否则，如果|ndef|的|typeNameField|为`3`（<a>绝对URL记录</a>），
+                            则将|record|设为运行
+                            <a>解析NDEF绝对URL记录</a>处理|ndef|所得的结果。
                         </li>
                         <li>
-                            若 |ndef| 的 |typeNameField| 为 `4`（<a>external type record</a>），则将 |record| 设为对 |ndef| 运行
-                            <a>parse an NDEF external type record</a> 的结果，或确保底层平台为 |record| 对象的属性提供等效的值。
+                            否则，如果|ndef|的|typeNameField|为`4`（<a>外部类型记录</a>），
+                            则将|record|设为运行
+                            <a>解析NDEF外部类型记录</a>处理|ndef|所得的结果，或者确保
+                            底层平台提供的等效值与|record|
+                            对象的属性相同。
                         </li>
                         <li>
-                            若 |ndef| 的 |typeNameField| 为 `5`（<a>unknown record</a>），则将 |record| 设为对 |ndef| 运行 <a>parse
-                                an NDEF unknown record</a> 的结果，或确保底层平台为 |record| 对象的属性提供等效的值。
+                            否则，如果|ndef|的|typeNameField|为`5`（<a>未知记录</a>），
+                            则将|record|设为运行<a>解析NDEF未知记录</a>处理|ndef|所得的结果，或者确保
+                            底层平台提供的等效值与|record|对象的
+                            属性相同。
                         </li>
                         <li>
-                            否则 [= exception/throw =] 一个 {{TypeError}}。
+                            否则[= exception/throw =]一个{{TypeError}}。
+                        </li>
+                        <li>
+                            返回|record|。
                         </li>
                     </ol>
                 </div>
@@ -3574,7 +3667,7 @@
                             的结果。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 其余部分（不含 |header| 与
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 其余部分（不含 |header| 与
                             |languageLength| 数量的字节）的 <a>byte sequence</a>。
                         </li>
                         <li>
@@ -3593,7 +3686,8 @@
                 </div>
                 <aside class="note" data-link-for="NDEFRecord">
                     <p>
-                        Unicode 标准定义了多种编码，如 UTF-8、UTF-16 和 UTF-32。UTF-8 是 Web 上的首选编码，它的优点是与端序无关，因为文本以单字节码元编码，而 [=code points=]
+                        Unicode 标准定义了多种编码，如 UTF-8、UTF-16 和 UTF-32。UTF-8 是 Web 上的首选编码，它的优点是与端序无关，因为文本以单字节码元编码，而 [=code
+                        points=]
                         由 1～4 个字节的序列表示。
                     </p>
                     <p>
@@ -3603,7 +3697,8 @@
                         数据传输顺序以及 NDEF 的字节顺序在 [[[NFC-NDEF]]] 中定义为大端（BE），这意味着所有内容都以大端字节序读回。
                     </p>
                     <p>
-                        对于 UTF-16，字节序很重要，因为每个 [=code point=] 由一个或两个 2 字节码元表示，在读写之间可能不同。因此，UTF-16 编码的文本通常包含一个字节序标记（BOM），写作
+                        对于 UTF-16，字节序很重要，因为每个 [=code point=] 由一个或两个 2 字节码元表示，在读写之间可能不同。因此，UTF-16
+                        编码的文本通常包含一个字节序标记（BOM），写作
                         `0xFEFF`。这意味着如果主机与 NDEF 的字节序不同，则将读回为 `0xFFFE`，表明应交换字节序。[[[ENCODING]]] 根据字节序区分 UTF-16 为
                         UTF-16BE（大端）和 UTF-16LE（小端）。
                     </p>
@@ -3635,7 +3730,7 @@
                             若 |ndefRecord| 的 <a>PAYLOAD field</a> 不存在，将 |record| 的 <a>data</a> 设为 null 并返回 |record|。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
                         </li>
                         <li>
                             令 |prefixByte:byte| 为 |buffer| 的第一个 <a>byte</a> 的值。
@@ -3677,7 +3772,7 @@
                             若 |ndefRecord| 的 <a>PAYLOAD field</a> 不存在，将 |record| 的 <a>data</a> 设为 null 并返回 |record|。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
                         </li>
                         <li>
                             将 |record| 的 <a>data</a> 设为 |buffer|。
@@ -3703,7 +3798,7 @@
                             若 |ndefRecord| 的 <a>PAYLOAD field</a> 不为恰好 4 字节，[= exception/throw =] 一个 {{TypeError}}。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
                         </li>
                         <li>
                             将 |record| 的 <a>data</a> 设为 |buffer|。
@@ -3726,7 +3821,7 @@
                             将 |record| 的 <a>mediaType</a> 设为 null。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
                             <p class="note">
                                 应用可以将该值解析为一个字符串，包含 [[RFC2048]] 媒体类型，表示 <a>smart-poster</a> 中 URI 记录所引用对象的媒体类型。
                             </p>
@@ -3752,7 +3847,7 @@
                             若 |ndefRecord| 的 <a>PAYLOAD field</a> 不为恰好 1 字节，[= exception/throw =] 一个 {{TypeError}}。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
                         </li>
                         <li>
                             将 |record| 的 <a>data</a> 设为 |buffer|。
@@ -3779,7 +3874,7 @@
                             将 |record| 的 <a>mediaType</a> 设为 null。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
+                            令 |buffer:byte sequence| 为 |ndef| 的 <a>PAYLOAD field</a> 的 <a>byte sequence</a>。
                         </li>
                         <li>
                             将 |record| 的 <a>data</a> 设为 |buffer|。
@@ -3803,7 +3898,7 @@
                             将 |record| 的 <a>mediaType</a> 设为以 |mimeType| 为输入 <a>serialize a MIME type</a> 的结果。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte
                                 sequence</a>（若存在），否则为 null。
                         </li>
                         <li>
@@ -3828,7 +3923,7 @@
                             将 |record| 的 <a>mediaType</a> 设为 null。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>TYPE field</a> 的 <a>byte sequence</a>。
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>TYPE field</a> 的 <a>byte sequence</a>。
                         </li>
                         <li>
                             将 |record| 的 <a>data</a> 设为 |buffer|。
@@ -3868,7 +3963,7 @@
                             将 |record| 的 <a>mediaType</a> 设为 null。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte
                                 sequence</a>（若存在），否则为 null。
                         </li>
                         <li>
@@ -3893,7 +3988,7 @@
                             将 |record| 的 <a>mediaType</a> 设为 null。
                         </li>
                         <li>
-                            令 |buffer:byte sequence| 为 |ndefRecords| 的 <a>PAYLOAD field</a> 的 <a>byte
+                            令 |buffer:byte sequence| 为 |ndefRecord| 的 <a>PAYLOAD field</a> 的 <a>byte
                                 sequence</a>（若存在），否则为 null。
                         </li>
                         <li>
