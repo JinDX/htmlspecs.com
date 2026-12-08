@@ -108,7 +108,7 @@ const linkGroups = [
                 text: "DOM",
                 href: "https://htmlspecs.com/dom/",
                 src: "https://dom.spec.whatwg.org/",
-                "last-modified": "Mon, 07 Dec 2026 15:20:48 GMT",
+                "last-modified": "Tue, 08 Dec 2026 12:36:38 GMT",
                 lang: "cjk",
                 state: "LS"
             },
