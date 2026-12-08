@@ -132,7 +132,7 @@ const linkGroups = [
                 text: "URL Pattern",
                 href: "https://htmlspecs.com/urlpattern/",
                 src: "https://urlpattern.spec.whatwg.org/",
-                "last-modified": "Fri, 13 Nov 2026 06:05:23 GMT",
+                "last-modified": "Tue, 08 Dec 2026 12:15:18 GMT",
                 lang: "cjk",
                 state: "LS"
             },
