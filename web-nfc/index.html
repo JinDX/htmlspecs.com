@@ -4,11 +4,45 @@
 <head>
     <title>Web NFC</title>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="https://w3c.github.io/web-nfc/images/webnfc-favicon-simple.png">
-    <script type="module" src="https://w3c.github.io/web-nfc/ndef-record.js"></script>
+    <link rel="icon" type="image/png" href="https://w3c-cg.github.io/web-nfc/images/webnfc-favicon-simple.png">
+    <script type="module" src="https://w3c-cg.github.io/web-nfc/ndef-record.js"></script>
     <script src='https://www.w3.org/Tools/respec/respec-w3c' async class='remove'></script>
     <script class="remove">
         var respecConfig = {
+            postProcess: [function alignOfficialGeneratedIds() {
+                function update(element, id) {
+                    if (!element || element.id === id || document.getElementById(id)) return;
+                    const old = element.id;
+                    const unique = old && document.querySelectorAll('[id]').length &&
+                        [...document.querySelectorAll('[id]')].filter(node => node.id === old).length === 1;
+                    element.id = id;
+                    if (unique) {
+                        for (const link of document.querySelectorAll('a[href^="#"]')) {
+                            if (link.getAttribute("href") === "#" + old) link.setAttribute("href", "#" + id);
+                        }
+                    }
+                }
+                update(document.querySelector("#toc > h2"), "table-of-contents");
+                const refs = document.getElementById("references");
+                if (refs) {
+                    update(refs.querySelector(":scope > .header-wrapper > h2, :scope > h2"), "c-references");
+                    const parts = [...refs.querySelectorAll(":scope > section")];
+                    if (parts.length === 2) {
+                        update(parts[0], "normative-references");
+                        update(parts[1], "informative-references");
+                        update(parts[0].querySelector(".header-wrapper > h3, h3"), "c-1-normative-references");
+                        update(parts[1].querySelector(".header-wrapper > h3, h3"), "c-2-informative-references");
+                    }
+                }
+                update(document.getElementById("x11-3-1-data-that-is-read-is-shared-with-site")?.closest("section"),
+                    "data-that-is-read-is-shared-with-site");
+                update(document.getElementById("x11-3-2-a-site-may-modify-and-overwrite-data-of-tags-that-are-not-made-read-only")?.closest("section"),
+                    "a-site-may-modify-and-overwrite-data-of-tags-that-are-not-made-read-only");
+                update(document.getElementById("x11-3-3-reading-a-fixed-e-g-mounted-tag-may-expose-reading-location")?.closest("section"),
+                    "reading-a-fixed-e-g-mounted-tag-may-expose-reading-location");
+                update(document.getElementById("x11-3-4-multiple-tags-may-be-within-the-reading-field-at-the-same-time")?.closest("section"),
+                    "multiple-tags-may-be-within-the-reading-field-at-the-same-time");
+            }],
             shortName: "web-nfc",
             group: "cg/web-nfc",
             specStatus: "CG-DRAFT",
@@ -176,8 +210,8 @@
     </section>
 
     <!-- - - - - - - - - - - -  Introduction  - - - - - - - - - - - - - - -->
-    <section class="informative">
-        <h2>引言</h2>
+    <section class="informative" id="introduction">
+        <h2 id="x2-introduction">引言</h2>
         <p>
             Web NFC 的用户场景如下：将设备保持在被动供电的 NFC 标签（例如塑料卡或贴纸）近旁，以读取和/或写入数据。
         </p>
@@ -193,8 +227,8 @@
     </section> <!-- Introduction -->
 
     <!-- - - - - - - - - - - - - - -  Terminology - - - - - - - - - - - - - - - -->
-    <section>
-        <h2>术语和约定</h2>
+    <section id="terminology-and-conventions">
+        <h2 id="x3-terminology-and-conventions">术语和约定</h2>
         <p>
             使用的扩充巴科斯-诺尔范式（ABNF）表示法在 [[RFC5234]] 中规定。
         </p>
@@ -205,11 +239,11 @@
                 NFC Forum 技术规范</a>。
         </p>
         <p>
-            <dfn>NFC adapter</dfn> 是底层平台中的软件实体，提供对在给定硬件组件（NFC 芯片）中实现的 NFC 功能的访问。设备可能有多个 NFC 适配器，例如内置的一个，或者通过 USB
+            <dfn data-local-lt="NFC适配器">NFC adapter</dfn> 是底层平台中的软件实体，提供对在给定硬件组件（NFC 芯片）中实现的 NFC 功能的访问。设备可能有多个 NFC 适配器，例如内置的一个，或者通过 USB
             连接的一个或多个。
         </p>
         <div>
-            <dfn>NFC tag</dfn> 是一个被动的 NFC 设备，且未被 <a>blocklisted</a>。当有源 NFC 设备在近旁时，<a>NFC tag</a> 由磁感应供电。支持 <a>NDEF</a>
+            <dfn data-local-lt="NFC标签">NFC tag</dfn> 是一个被动的 NFC 设备，且未被 <a>blocklisted</a>。当有源 NFC 设备在近旁时，<a>NFC tag</a> 由磁感应供电。支持 <a>NDEF</a>
             的 <a>NFC tag</a> 包含单个 <a>NDEF message</a>。
             <p class="note">
                 读取消息的方式可能通过专有技术发生，这些技术要求读取器和标签来自相同厂商。它们也可能暴露一个 <a>NDEF</a> 消息。
@@ -228,7 +262,7 @@
             <dfn>NDEF</dfn> 是 NFC Forum 数据交换格式（NFC Forum Data Exchange Format）的缩写，一种在 [[!NFC-NDEF]] 中标准化的轻量二进制消息格式。
         </p>
         <p>
-            <dfn>NDEF message</dfn> 封装一个或多个应用定义的 <a>NDEF record</a>。NDEF 消息可以存储在 <a>NFC tag</a> 上或在启用 NFC 的设备之间交换。
+            <dfn data-local-lt="NDEF消息">NDEF message</dfn> 封装一个或多个应用定义的 <a>NDEF record</a>。NDEF 消息可以存储在 <a>NFC tag</a> 上或在启用 NFC 的设备之间交换。
         </p>
         <p>
             术语 <dfn>NFC content</dfn> 表示发送到或从 <a>NFC tag</a> 接收的所有字节。在当前 API 中，它与 <a>NDEF message</a> 同义。
@@ -236,13 +270,13 @@
     </section> <!-- Terminology -->
 
 
-    <section class="informative">
-        <h2>NFC 标准</h2>
+    <section class="informative" id="the-nfc-standard">
+        <h2 id="x4-the-nfc-standard">NFC 标准</h2>
         <p>
             NFC 在 NFC Forum 中被标准化，并在 [[NFC-STANDARDS]] 中描述。
         </p>
-        <section class="informative">
-            <h3>NDEF 兼容标签类型</h3>
+        <section class="informative" id="ndef-compatible-tag-types">
+            <h3 id="x4-1-ndef-compatible-tag-types">NDEF 兼容标签类型</h3>
             <p>
                 NFC Forum 已规定支持五种不同的标签类型以便与 NFC 设备一起操作。操作系统（如 Android）也要求同样的支持。
             </p>
@@ -295,12 +329,12 @@
             </p>
         </section>
 
-        <section>
-            <h3>
+        <section id="the-ndef-record-and-fields">
+            <h3 id="x4-2-the-ndef-record-and-fields">
                 NDEF 记录和字段
             </h3>
             <p>
-                <dfn>NDEF record</dfn> 是 <a>NDEF message</a>
+                <dfn data-local-lt="NDEF记录">NDEF record</dfn> 是 <a>NDEF message</a>
                 的一部分。每个记录都是包含数据有效载荷及相关类型信息的二进制结构。此外，它还包含有关数据结构的信息，例如有效载荷大小、数据是否在多个记录之间分片等。
             </p>
             <div>
@@ -313,7 +347,7 @@
                 只有前三个字节（图中行）是强制性的。首先是头字节，其次是 <a>TYPE LENGTH field</a> 和 <a>PAYLOAD LENGTH field</a>，二者都可以为零。
             </p>
             <div>
-                <dfn>TNF field</dfn>（位 `0-2`，类型名格式）指示类型名的格式，通常由本地 NFC 软件栈暴露。该字段可以取二进制值，表示以下 NDEF 记录有效载荷类型：
+                <dfn data-local-lt="TNF字段">TNF field</dfn>（位 `0-2`，类型名格式）指示类型名的格式，通常由本地 NFC 软件栈暴露。该字段可以取二进制值，表示以下 NDEF 记录有效载荷类型：
                 <table class="simple">
                     <tr>
                         <th><strong>TNF 值</strong></th>
@@ -354,7 +388,7 @@
                 </table>
             </div>
             <p>
-                <dfn>IL field</dfn>（位 `3`，ID 长度）指示是否存在 <a>ID LENGTH field</a>。如果 <a>IL field</a> 为 `0`，则 <a>ID field</a>
+                <dfn data-local-lt="IL字段">IL field</dfn>（位 `3`，ID 长度）指示是否存在 <a>ID LENGTH field</a>。如果 <a>IL field</a> 为 `0`，则 <a>ID field</a>
                 也不存在。
             </p>
             <p>
@@ -377,43 +411,43 @@
                 <dfn>TYPE LENGTH field</dfn> 是一个无符号 8 位整数，表示 <a>TYPE field</a> 的字节大小。
             </p>
             <p>
-                <dfn>TYPE field</dfn> 是一个全局唯一且维护的标识符，用以描述 <a>PAYLOAD field</a> 的类型，其结构、编码和格式由 <a>TNF field</a> 的值决定。
+                <dfn data-local-lt="TYPE字段">TYPE field</dfn> 是一个全局唯一且维护的标识符，用以描述 <a>PAYLOAD field</a> 的类型，其结构、编码和格式由 <a>TNF field</a> 的值决定。
             </p>
             <p class="note">
                 [[[!NFC-RTD]]] 要求 <a>TYPE field</a> 的名称比较必须以不区分大小写的方式进行。
             </p>
             <p>
-                <dfn>ID LENGTH field</dfn> 是一个无符号 8 位整数，表示 <a>ID field</a> 的字节大小。
+                <dfn data-local-lt="ID LENGTH字段">ID LENGTH field</dfn> 是一个无符号 8 位整数，表示 <a>ID field</a> 的字节大小。
             </p>
             <p>
-                <dfn>ID field</dfn> 是以 URI 引用 ([[RFC3986]]) 形式的标识符，具有唯一性，可以是绝对或相对的（在后者情况下，应用必须提供基 URI）。中间和终止的分片记录必须不具有
+                <dfn data-local-lt="ID字段">ID field</dfn> 是以 URI 引用 ([[RFC3986]]) 形式的标识符，具有唯一性，可以是绝对或相对的（在后者情况下，应用必须提供基 URI）。中间和终止的分片记录必须不具有
                 <a>ID field</a>，其他记录可以具有该字段。
             </p>
             <p>
-                <dfn>PAYLOAD LENGTH field</dfn> 表示 <a>PAYLOAD field</a> 的字节大小。如果 <a>SR field</a> 为 `1`，则其大小为 1 字节，否则为 4
+                <dfn data-local-lt="PAYLOAD LENGTH字段">PAYLOAD LENGTH field</dfn> 表示 <a>PAYLOAD field</a> 的字节大小。如果 <a>SR field</a> 为 `1`，则其大小为 1 字节，否则为 4
                 字节，分别表示 8 位或 32 位无符号整数。
             </p>
             <p>
-                <dfn>PAYLOAD field</dfn> 承载应用字节。NDEF 对数据的任何内部结构保持不透明。注意在后文讨论的某些情况下，该字段可以包含作为数据的 <a>NDEF message</a>。
+                <dfn data-local-lt="PAYLOAD字段">PAYLOAD field</dfn> 承载应用字节。NDEF 对数据的任何内部结构保持不透明。注意在后文讨论的某些情况下，该字段可以包含作为数据的 <a>NDEF message</a>。
             </p>
         </section>
 
         <section id="ndef-record-types">
-            <h3>
+            <h3 id="x4-3-ndef-record-types">
                 NDEF 记录类型
             </h3>
             <section id="empty-ndef-record-tnf-0">
-                <h4>空 NDEF 记录（TNF 0）</h4>
+                <h4 id="x4-3-1-empty-ndef-record-tnf-0">空 NDEF 记录（TNF 0）</h4>
                 <p>
-                    <dfn>空记录</dfn> 的 <a>TYPE LENGTH field</a>、<a>ID LENGTH field</a> 和 <a>PAYLOAD LENGTH field</a> 必须为
+                    <dfn id="dfn-empty-record" data-lt="empty record|空记录" data-local-lt="空记录">空记录</dfn> 的 <a>TYPE LENGTH field</a>、<a>ID LENGTH field</a> 和 <a>PAYLOAD LENGTH field</a> 必须为
                     `0`，因此 <a>TYPE field</a>、<a>ID field</a> 和 <a>PAYLOAD field</a> 不得存在。
                 </p>
                 <ndef-record header="1,1,0,1,0,0 (EMPTY)" content="0,0,_,_,_,_" short>
                 </ndef-record>
             </section>
 
-            <section>
-                <h4>
+            <section id="well-known-type-records-tnf-1">
+                <h4 id="x4-3-2-well-known-type-records-tnf-1">
                     规范类型记录（TNF 1）
                 </h4>
                 <p>
@@ -428,9 +462,9 @@
                 </p>
 
                 <section id="well-known-local-types">
-                    <h4>规范本地类型</h4>
+                    <h4 id="x4-3-2-1-well-known-local-types">规范本地类型</h4>
                     <p>
-                        NFC Forum 的 <dfn>本地类型</dfn> 由 NFC Forum
+                        NFC Forum 的 <dfn id="dfn-local-type" data-lt="local type|本地类型">本地类型</dfn> 由 NFC Forum
                         或应用定义，并且总是以小写字母或数字开头。这些通常是简短字符串，仅在包含记录的本地上下文中唯一。当类型含义在包含记录的本地上下文之外不重要且存储使用是硬性约束时使用本地类型。有关如何使用本地类型的示例，请参见
                         <a>Smart poster</a>。
                     </p>
@@ -441,16 +475,16 @@
             </section> <!-- Well-known (TNF 1) types -->
 
             <section id="well-known-global-types">
-                <h4>规范全局类型</h4>
+                <h4 id="x4-3-3-well-known-global-types">规范全局类型</h4>
                 <p>
-                    NFC Forum 的 <dfn>全局类型</dfn> 由 NFC Forum 定义和管理，通常以大写字母开头。
+                    NFC Forum 的 <dfn id="dfn-global-type" data-lt="global type|全局类型">全局类型</dfn> 由 NFC Forum 定义和管理，通常以大写字母开头。
                     示例："`T`" 表示文本，"`U`" 表示 URL，"`Sp`" 表示智能海报，"`Sig`" 表示签名，"`Hc`" 表示交接载体，"`Hr`" 表示交接请求，"`Hs`" 表示交接选择，等等。
                 </p>
 
-                <section>
-                    <h5>文本记录</h5>
+                <section id="text-record">
+                    <h5 id="x4-3-3-1-text-record">文本记录</h5>
                     <div>
-                        <dfn>文本记录</dfn> 是在 [[NDEF-TEXT]] 规范中定义的 [=规范类型记录=]。
+                        <dfn id="dfn-text-record" data-lt="Text record|文本记录">文本记录</dfn> 是在 [[NDEF-TEXT]] 规范中定义的 [=规范类型记录=]。
                         <a>TNF field</a> 为 `1`，<a>TYPE field</a> 为 "`T`"（`0x54`）。
                         <a>PAYLOAD field</a> 的第一个字节是状态字节，后跟以 US-ASCII 编码的 [=language tag=]。
                         剩余的有效载荷是实际文本，按状态字节所指示以 UTF-8 或 UTF-16 编码，如下所示：
@@ -464,10 +498,10 @@
                     </div>
                 </section>
 
-                <section>
-                    <h5>URI 记录</h5>
+                <section id="uri-record">
+                    <h5 id="x4-3-3-2-uri-record">URI 记录</h5>
                     <p>
-                        <dfn>URI 记录</dfn> 在 [[NDEF-URI]] 中定义。
+                        <dfn id="dfn-uri-record" data-lt="URI record|URI 记录">URI 记录</dfn> 在 [[NDEF-URI]] 中定义。
                         <a>TNF field</a> 为 `1`，<a>TYPE field</a> 为 "`U`"（`0x55`）。
                         <a>PAYLOAD field</a> 的第一个字节是 URI 标识符代码，实际上是缩写表中的索引，其值会预先加入到 URI 的其余部分。例如，值 `0` 表示不添加前缀，`1` 表示
                         "`http://www.`"，`0x04` 表示 "`https://`" 等等。
@@ -478,16 +512,16 @@
                     </p>
                 </section>
 
-                <section>
-                    <h5>智能海报记录</h5>
+                <section id="smart-poster-record">
+                    <h5 id="x4-3-3-3-smart-poster-record">智能海报记录</h5>
                     <div>
-                        <dfn>智能海报</dfn> 在 [[NDEF-SMARTPOSTER]] 中定义，用于将给定的 Web 内容描述为包含一个 <a>NDEF message</a> 作为有效载荷的 NDEF
+                        <dfn id="dfn-smart-poster" data-lt="Smart poster|智能海报">智能海报</dfn> 在 [[NDEF-SMARTPOSTER]] 中定义，用于将给定的 Web 内容描述为包含一个 <a>NDEF message</a> 作为有效载荷的 NDEF
                         记录，该消息包含以下记录：
                         <ul>
                             <li>
                                 一个单一的强制性 <a>URI record</a>，指向 <a>smart poster</a> 内容。
                                 <p class="note">
-                                    [[NDEF-SMARTPOSTER]] 规定，当 <a>NDEF message</a> 中存在 <a>smart poster</a> 记录且该消息中还包含其他
+                                    [[NDEF-SMARTPOSTER]] 规定，当 <a>NDEF message</a> 中存在 smart poster 记录且该消息中还包含其他
                                     <a>URI records</a> 时，应用程序必须仅使用该 <a>smart poster</a> 记录。
                                 </p>
                             </li>
@@ -562,8 +596,8 @@
                     </div>
                 </section>
 
-                <section>
-                    <h5>签名记录</h5>
+                <section id="signature-records">
+                    <h5 id="x4-3-3-4-signature-records">签名记录</h5>
                     <p>
                         <dfn>NDEF Signature</dfn> 在 [[NDEF-SIGNATURE]] 中定义。
                         其 <a>TYPE field</a> 包含 "`Sig`"（`0x53`, `0x69`, `0x67`），其 <a>PAYLOAD field</a> 包含版本、签名和证书链。
@@ -573,8 +607,8 @@
                     </p>
                 </section>
 
-                <section>
-                    <h5>交接（Handover）记录</h5>
+                <section id="handover-records">
+                    <h5 id="x4-3-3-5-handover-records">交接（Handover）记录</h5>
                     <p>
                         <dfn>NFC handover</dfn> 在 [[NFC-HANDOVER]] 中定义，对应的消息结构允许协商并激活备用通信载体，例如蓝牙或
                         WiFi。随后协商出的通信载体将被（单独地）用于在两个设备之间执行某些活动，例如向另一设备发送照片、向蓝牙打印机打印或向电视流式传输视频。
@@ -585,24 +619,24 @@
                 </section>
             </section> <!-- well-known global types -->
 
-            <section>
-                <h4>
+            <section id="mime-type-records-tnf-2">
+                <h4 id="x4-3-4-mime-type-records-tnf-2">
                     MIME 类型记录（TNF 2）
                 </h4>
                 <div>
-                    <dfn>MIME type record</dfn> 是存储二进制数据并带有关联 <a>MIME type</a> 的记录。
+                    <dfn data-local-lt="MIME类型记录">MIME type record</dfn> 是存储二进制数据并带有关联 <a>MIME type</a> 的记录。
                     <ndef-record header="*,*,*,*,*,2 (MIME)" content="*,*,*,SERIALIZED MIME TYPE,*,MIME TYPE PAYLOAD"
                         short>
                     </ndef-record>
                 </div>
             </section>
 
-            <section>
-                <h4>
+            <section id="absolute-url-records-tnf-3">
+                <h4 id="x4-3-5-absolute-url-records-tnf-3">
                     绝对 URL 记录（TNF 3）
                 </h4>
                 <p>
-                    在 <dfn>绝对 URL 记录</dfn> 中，<a>TYPE field</a> 包含 <a>绝对 URL 字符串</a>，而不是有效载荷。
+                    在 <dfn id="dfn-absolute-url-record" data-lt="absolute-URL record|绝对 URL 记录" data-local-lt="绝对URL记录">绝对 URL 记录</dfn> 中，<a>TYPE field</a> 包含 <a>绝对 URL 字符串</a>，而不是有效载荷。
                 </p>
                 <p class=note>
                     注意：某些平台（如 Windows Phone）在有效载荷中存储了额外的数据，但这些记录中的任何有效载荷数据在其他平台（如 Android）上会被忽略。在 Android 上读取此类记录时，会尝试在
@@ -615,15 +649,15 @@
                 </div>
             </section>
 
-            <section>
-                <h4>
+            <section id="external-type-records-tnf-4">
+                <h4 id="x4-3-6-external-type-records-tnf-4">
                     外部类型记录（TNF 4）
                 </h4>
                 <p>
-                    NFC Forum 的 <dfn data-no-export="">外部类型记录</dfn> 用于应用指定的数据类型，并在 [[[NFC-RTD]]] 中定义。
+                    NFC Forum 的 <dfn data-no-export="" id="dfn-external-type-record" data-lt="external type record|外部类型记录" data-local-lt="外部类型记录">外部类型记录</dfn> 用于应用指定的数据类型，并在 [[[NFC-RTD]]] 中定义。
                 </p>
                 <p>
-                    <dfn>外部类型</dfn> 是以前缀 `"urn:nfc:ext:"` 开头的 URN，后跟所有者的名称 [=domain=]，再添加一个 `U+003A`（`:`），然后是非零的类型名，例如
+                    <dfn id="dfn-external-type" data-lt="external type|外部类型">外部类型</dfn> 是以前缀 `"urn:nfc:ext:"` 开头的 URN，后跟所有者的名称 [=domain=]，再添加一个 `U+003A`（`:`），然后是非零的类型名，例如
                     `"urn:nfc:ext:w3.org:atype"`，在 <a>TYPE field</a> 中存储为 `"w3.org:atype"`。
                 </p>
                 <div>
@@ -633,12 +667,12 @@
                 </div>
             </section>
 
-            <section>
-                <h4>
+            <section id="unknown-type-records-tnf-5">
+                <h4 id="x4-3-7-unknown-type-records-tnf-5">
                     未知类型记录（TNF 5）
                 </h4>
                 <p>
-                    <dfn>未知记录</dfn> 是存储不带关联 <a>MIME type</a> 的不透明数据的记录，这意味着可以假定默认的 `application/octet-stream` <a>MIME
+                    <dfn id="dfn-unknown-record" data-lt="unknown record|未知记录" data-local-lt="未知记录">未知记录</dfn> 是存储不带关联 <a>MIME type</a> 的不透明数据的记录，这意味着可以假定默认的 `application/octet-stream` <a>MIME
                         type</a>。[[NFC-NDEF]] 规范建议 <a>NDEF</a> 解析器将有效载荷存储或转发而不进行处理。
                 </p>
                 <div>
@@ -646,13 +680,13 @@
                     </ndef-record>
                 </div>
             </section>
-            <section>
-                <h4>
+            <section id="unchanged-type-records-tnf-6">
+                <h4 id="x4-3-8-unchanged-type-records-tnf-6">
                     未更改类型记录（TNF 6）
                 </h4>
                 <div>
-                    <dfn>未更改记录</dfn> 是分片数据集的记录分片，用于除第一条记录之外的任何记录。
-                    <dfn>分片</dfn> 的有效载荷分布在多个 <a>NDEF record</a> 中，并遵循以下规则：
+                    <dfn id="dfn-unchanged-record" data-lt="unchanged record|未更改记录">未更改记录</dfn> 是分片数据集的记录分片，用于除第一条记录之外的任何记录。
+                    <dfn id="dfn-chunked" data-lt="chunked|分片">分片</dfn> 的有效载荷分布在多个 <a>NDEF record</a> 中，并遵循以下规则：
                     <ul>
                         <li>
                             初始分片记录设置了 <a>CF field</a>，其 <a>TYPE field</a> 设置为整个分片有效载荷的类型，其 <a>ID field</a>
@@ -692,8 +726,8 @@
         </section>
     </section> <!-- NFC Standard -->
 
-    <section class="informative">
-        <h3>用例</h3>
+    <section class="informative" id="use-cases">
+        <h3 id="x5-use-cases">用例</h3>
         <p>
             已经在
             <a
@@ -703,16 +737,16 @@
             文档中枚举了一些 NFC 用户场景。基本的 Web NFC 交互如下。
         </p>
 
-        <section>
-            <h3>读取一个 <a>NFC tag</a></h3>
+        <section id="reading-an-nfc-tag">
+            <h3 id="x5-1-reading-an-nfc-tag">读取一个 <a>NFC tag</a></h3>
             <p>
                 在使用 Web NFC 的 <a>top-level browsing context</a> 的 {{Document}} 可见时，
                 读取包含 <a>NDEF message</a> 的 <a>NFC tag</a>。例如，网页指示用户触碰 NFC 标签，然后从标签接收信息。
             </p>
         </section>
 
-        <section>
-            <h3>向 <a>NFC tag</a> 写入</h3>
+        <section id="writing-to-an-nfc-tag">
+            <h3 id="x5-2-writing-to-an-nfc-tag">向 <a>NFC tag</a> 写入</h3>
             <div>
                 用户打开一个可以向 <a>NFC tag</a> 写入的网页。写入操作可能为下列之一：
                 <ol>
@@ -735,8 +769,8 @@
             </p>
         </section>
 
-        <section>
-            <h3>将 <a>NFC tag</a> 设为只读</h3>
+        <section id="making-an-nfc-tag-read-only">
+            <h3 id="x5-3-making-an-nfc-tag-read-only">将 <a>NFC tag</a> 设为只读</h3>
             <div>
                 用户打开一个可以将 <a>NFC tag</a> 永久设为只读的网页。操作可能为下列之一：
                 <ol>
@@ -756,16 +790,16 @@
             </p>
         </section>
 
-        <section>
-            <h3>支持多个 NFC 适配器</h3>
+        <section id="support-for-multiple-nfc-adapters">
+            <h3 id="x5-4-support-for-multiple-nfc-adapters">支持多个 NFC 适配器</h3>
             <p>
                 除了内置适配器外，用户可能为其设备附加一个或多个外部 <a>NFC adapter</a>。用户可以使用任意一个 <a>NFC adapter</a>。
             </p>
         </section>
     </section> <!-- Use Cases -->
 
-    <section class="informative">
-        <h3>功能</h3>
+    <section class="informative" id="features">
+        <h3 id="x6-features">功能</h3>
         <div>
             Web NFC 规范的高级功能包括以下内容：
             <ol>
@@ -787,14 +821,14 @@
     </section> <!-- Features -->
 
     <!-- - - - - - - - - - - - - - Usage Examples - - - - - - - - - - - - - - -->
-    <section class="informative">
-        <h2>示例</h2>
+    <section class="informative" id="examples">
+        <h2 id="x7-examples">示例</h2>
         <p>
             本节展示开发者如何使用本规范的各项功能。
         </p>
 
-        <section>
-            <h3>功能支持</h3>
+        <section id="feature-support">
+            <h3 id="x7-1-feature-support">功能支持</h3>
             <p>
                 检测是否支持 Web NFC 可以通过检查 {{NDEFReader}} 对象来完成。注意，这并不保证 NFC 硬件可用。
             </p>
@@ -803,8 +837,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>关于写入数据的一般信息</h3>
+        <section id="general-information-about-writing-data">
+            <h3 id="x7-2-general-information-about-writing-data">关于写入数据的一般信息</h3>
             <p>
                 写入数据通常很直接，但在 NFC 写入工作方式上有一些需要注意的地方。
             </p>
@@ -826,8 +860,8 @@
             </p>
         </section>
 
-        <section>
-            <h3>写入文本字符串</h3>
+        <section id="write-a-text-string">
+            <h3 id="x7-3-write-a-text-string">写入文本字符串</h3>
             <p>
                 向 NFC 标签写入文本字符串很简单。
             </p>
@@ -843,8 +877,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>写入 URL</h3>
+        <section id="write-a-url">
+            <h3 id="x7-4-write-a-url">写入 URL</h3>
             <p>
                 为了写入 URL 类型的 NDEF 记录，只需使用 NDEFMessage。下面示例使用 async/await。
             </p>
@@ -860,8 +894,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>在写入时处理初始读取</h3>
+        <section id="handling-initial-reads-while-writing">
+            <h3 id="x7-5-handling-initial-reads-while-writing">在写入时处理初始读取</h3>
             <p>
                 为了写入，需要找到并读取标签。这使你能够通过检查现有数据或序列号来判断是否确实是要写入的标签。
             </p>
@@ -902,8 +936,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>带超时的写入调度</h3>
+        <section id="scheduling-a-write-with-a-timeout">
+            <h3 id="x7-6-scheduling-a-write-with-a-timeout">带超时的写入调度</h3>
             <p>
                 有时为写入操作设置时间限制会很有用。比如要求用户触碰标签，如果在一定时间内未找到标签，则超时。
             </p>
@@ -935,8 +969,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>处理扫描错误</h3>
+        <section id="handle-scanning-errors">
+            <h3 id="x7-7-handle-scanning-errors">处理扫描错误</h3>
             <p>
                 本示例展示当 {{NDEFReader/scan}} promise 被拒绝并触发 `readingerror` 时会发生什么。
             </p>
@@ -956,8 +990,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>读取单个标签，仅一次</h3>
+        <section id="read-a-single-tag-once">
+            <h3 id="x7-8-read-a-single-tag-once">读取单个标签，仅一次</h3>
             <p>
                 本示例展示如何轻松创建一个便捷函数，该函数只读取单个标签然后停止轮询，从而通过减少不必要的工作来节省电量。
             </p>
@@ -985,8 +1019,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>从标签读取数据，并向空标签写入</h3>
+        <section id="read-data-from-tag-and-write-to-empty-ones">
+            <h3 id="x7-9-read-data-from-tag-and-write-to-empty-ones">从标签读取数据，并向空标签写入</h3>
             <p>
                 本示例展示如何读取可存储在标签上的各种不同类型的数据。如果标签未格式化或包含空记录，则写入一条值为 "Hello World" 的文本消息。
             </p>
@@ -1037,8 +1071,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>使用 NFC 标签保存并恢复游戏进度</h3>
+        <section id="save-and-restore-game-progress-with-an-nfc-tag">
+            <h3 id="x7-10-save-and-restore-game-progress-with-an-nfc-tag">使用 NFC 标签保存并恢复游戏进度</h3>
             <p>
                 通过使用自定义记录标识符（在本例中为 "`/my-game-progress`"）可以筛选相关数据源。当我们读取数据时，会立即通过使用自定义 NDEF 数据布局写入来更新游戏进度。
             </p>
@@ -1069,8 +1103,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>写入与读取 JSON（序列化与反序列化）</h3>
+        <section id="write-and-read-json-serialized-and-deserialized">
+            <h3 id="x7-11-write-and-read-json-serialized-and-deserialized">写入与读取 JSON（序列化与反序列化）</h3>
             <p>
                 使用序列化与反序列化存储和接收 JSON 数据很容易。
             </p>
@@ -1111,8 +1145,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>写入数据并打印现有数据</h3>
+        <section id="write-data-and-print-out-existing-data">
+            <h3 id="x7-12-write-data-and-print-out-existing-data">写入数据并打印现有数据</h3>
             <p>
                 写入数据需要触碰 <a>NFC tag</a>。
             </p>
@@ -1136,8 +1170,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>停止监听 NDEF 消息</h3>
+        <section id="stop-listening-to-ndef-messages">
+            <h3 id="x7-13-stop-listening-to-ndef-messages">停止监听 NDEF 消息</h3>
             <p>
                 使用 {{NDEFScanOptions/signal}} 读取 NDEF 消息 3 秒。
             </p>
@@ -1159,8 +1193,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>写入智能海报消息</h3>
+        <section id="write-a-smart-poster-message">
+            <h3 id="x7-14-write-a-smart-poster-message">写入智能海报消息</h3>
             <pre class="example">
       const ndef = new NDEFReader();
       const encoder = new TextEncoder();
@@ -1205,8 +1239,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>读取以 NDEF 消息作为有效载荷的外部记录</h3>
+        <section id="read-an-external-record-with-an-ndef-message-as-payload">
+            <h3 id="x7-15-read-an-external-record-with-an-ndef-message-as-payload">读取以 NDEF 消息作为有效载荷的外部记录</h3>
             <p>
                 外部类型记录可以用于创建应用定义的记录。这些记录可以包含一个作为有效载荷的 <a>NDEF message</a>，
                 其内部可以有自己的 <a>NDEF records</a>，包括在应用上下文中使用的 <a>local types</a>。
@@ -1255,8 +1289,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>写入以 NDEF 消息作为有效载荷的外部记录</h3>
+        <section id="write-an-external-record-with-an-ndef-message-as-payload">
+            <h3 id="x7-16-write-an-external-record-with-an-ndef-message-as-payload">写入以 NDEF 消息作为有效载荷的外部记录</h3>
             <p>
                 外部类型记录可以用于创建应用定义的记录，这些记录甚至可以包含一个作为有效载荷的 <a>NDEF message</a>。
             </p>
@@ -1287,8 +1321,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>在外部记录内写入和读取未知记录</h3>
+        <section id="write-and-read-unknown-records-inside-an-external-record">
+            <h3 id="x7-17-write-and-read-unknown-records-inside-an-external-record">在外部记录内写入和读取未知记录</h3>
             <p>
                 未知类型记录在外部类型记录内可能很有用，因为开发者知道它们代表什么，因此可以避免指定 MIME 类型。
             </p>
@@ -1330,8 +1364,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>将 NFC 标签永久设为只读</h3>
+        <section id="make-an-nfc-tag-permanently-read-only">
+            <h3 id="x7-18-make-an-nfc-tag-permanently-read-only">将 NFC 标签永久设为只读</h3>
             <p>
                 将 NFC 标签永久设为只读很直接。
             </p>
@@ -1358,10 +1392,10 @@
     </section> <!-- Usage examples -->
 
     <!-- - - - - - - - - - - - - Data representation - - - - - - - - - - - - - -->
-    <section>
-        <h2>数据表示</h2>
-        <section>
-            <h3>接口 <dfn>NDEFMessage</dfn></h3>
+    <section id="data-representation">
+        <h2 id="x8-data-representation">数据表示</h2>
+        <section id="the-ndefmessage-interface">
+            <h3 id="x8-1-the-ndefmessage-interface">接口 <dfn>NDEFMessage</dfn></h3>
             <p>
                 任意 <a>NDEF message</a> 的内容由 <a>NDEFMessage</a> 接口暴露：
             </p>
@@ -1383,10 +1417,52 @@
             <p data-dfn-for="NDEFMessageInit">
                 <dfn>NDEFMessageInit</dfn> 字典用于初始化一个 <a>NDEF message</a>。
             </p>
+            <p>
+                <dfn data-dfn-for="NDEFMessage">constructor()</dfn>的方法步骤如下：
+            </p>
+            <ol class=algorithm>
+                <li>
+                    运行 <a>create NDEFRecord objects</a>，给定 |messageInit:NDEFMessageInit|，并将结果设为 |records|。
+                </li>
+                <li>
+                    将 [=this=] 的 {{NDEFMessage/records}} 设置为 |records|。
+                </li>
+            </ol>
+            <p>
+                要对给定的 |messageInit:NDEFMessageInit| 执行 <dfn>create NDEFRecord objects</dfn>，运行以下步骤：
+            </p>
+            <ol class=algorithm>
+                <li>
+                    令 |output| 为对 |messageInit|、`""` 和 `0` 运行 <a>create NDEF message</a> 的结果。
+                    <p class="note">
+                        如果 |messageInit| 中有任何记录无效，则此步骤抛出异常，因此此构造器接受的输入与 {{NDEFReader/write()}} 完全相同。
+                    </p>
+                </li>
+                <li>
+                    令 |records| 为一个空 <a>list</a>。
+                </li>
+                <li>
+                    [= list/For each =]：对 [= list/indices =] 中的每个 |index| 执行以下步骤，索引取自 |messageInit| 的 {{NDEFMessageInit/records}}：
+                    <ol>
+                        <li>
+                            令 |record:NDEFRecord| 为一个 [=new=] {{NDEFRecord}}。
+                        </li>
+                        <li>
+                            运行 <a>initialize an NDEFRecord</a>，输入为 |record|、|messageInit| 的 {{NDEFMessageInit/records}}[|index|] 和 |output|[|index|]。
+                        </li>
+                        <li>
+                            将 |record| [= list/Append =] 到 |records|。
+                        </li>
+                    </ol>
+                </li>
+                <li>
+                    返回 |records|。
+                </li>
+            </ol>
         </section>
 
-        <section data-dfn-for="NDEFRecord">
-            <h3>接口 <dfn>NDEFRecord</dfn></h3>
+        <section data-dfn-for="NDEFRecord" id="the-ndefrecord-interface">
+            <h3 id="x8-2-the-ndefrecord-interface">接口 <dfn>NDEFRecord</dfn></h3>
             <p>
                 任意 <a>NDEF record</a> 的内容由 <a>NDEFRecord</a> 接口暴露：
             </p>
@@ -1470,6 +1546,72 @@
                 [[[#writing-content]]] 节中描述。
             </p>
             <p>
+                <dfn data-dfn-for="NDEFRecord">constructor()</dfn>的方法步骤如下：
+            </p>
+            <ol class=algorithm>
+                <li>
+                    令 |ndef| 为对 |recordInit:NDEFRecordInit|、`""` 和 `0` 运行 <a>create NDEF record</a> 的结果。
+                    <p class="note">
+                        如果 |recordInit| 无效，则抛出异常。由于上下文是 `""`，对于只可作为另一条记录载荷的 <a>local type</a>，也会抛出异常。
+                    </p>
+                </li>
+                <li>
+                    运行 <a>initialize an NDEFRecord</a>，输入为 [=this=]、|recordInit| 和 |ndef|。
+                </li>
+            </ol>
+            <p>
+                给定 |record:NDEFRecord|、|recordInit:NDEFRecordInit| 和 |ndef|，运行以下步骤来 <dfn>initialize an NDEFRecord</dfn>。这里的 |ndef| 是一个 <a>NDEF record</a>，由 <a>create NDEF record</a> 针对 |recordInit| 返回。
+            </p>
+            <ol class=algorithm>
+                <li>
+                    令 |recordType:string| 为 |recordInit| 的 {{NDEFRecordInit/recordType}}。
+                </li>
+                <li>
+                    将 |record| 的 {{NDEFRecord/recordType}} 设置为 |recordType|。
+                </li>
+                <li>
+                    将 |record| 的 {{NDEFRecord/id}} 设置为 |recordInit| 的 {{NDEFRecordInit/id}}（如果它 [= map/exists =]），否则设置为 null。
+                </li>
+                <li>
+                    如果 |recordType| 是“`mime`”，将 |record| 的 {{NDEFRecord/mediaType}} 设置为 <a>ASCII decode</a> 的结果，解码的输入是 |ndef| 的 <a>TYPE field</a>。否则将它设置为 null。
+                </li>
+                <li>
+                    如果 |recordType| 是“`text`”：
+                    <ol>
+                        <li>
+                            将 |record| 的 {{NDEFRecord/encoding}} 设置为 |recordInit| 的 {{NDEFRecordInit/encoding}}（如果它 [= map/exists =]），否则设置为“`utf-8`”。
+                        </li>
+                        <li>
+                            如果 |recordInit| 的 {{NDEFRecordInit/lang}} [= map/exists =]，将 |record| 的 {{NDEFRecord/lang}} 设置为该值。否则设置为 [=document element=] 的 <a data-cite="HTML#attr-lang">lang</a> 属性值；如果该属性值是空字符串，则设置为“`en`”。
+                        </li>
+                    </ol>
+                </li>
+                <li>
+                    否则，将 |record| 的 {{NDEFRecord/encoding}} 和 {{NDEFRecord/lang}} 设置为 null。
+                </li>
+                <li>
+                    令 |bytes| 为 null。
+                </li>
+                <li>
+                    如果 |recordType| 是“`text`”、“`url`”或“`absolute-url`”，且 |recordInit| 的 {{NDEFRecordInit/data}} 是 {{DOMString}}，将 |bytes| 设置为对该值运行 <a>UTF-8 encode</a> 的结果。
+                </li>
+                <li>
+                    否则，如果 |recordType| 不是“`empty`”，且 |recordInit| 的 {{NDEFRecordInit/data}} 是 {{BufferSource}}，将 |bytes| 设置为其所含字节的副本。
+                    <p class="note">
+                        “`empty`”记录忽略传入的任何 {{NDEFRecordInit/data}}，所以它的 {{NDEFRecord/data}} 始终为 null。
+                    </p>
+                </li>
+                <li>
+                    否则，如果 |recordType| 不是“`empty`”，将 |bytes| 设置为 |ndef| 的 <a>PAYLOAD field</a>；如果该字段不存在，则设置为空 <a>byte sequence</a>。
+                    <p class="note">
+                        这对应 |recordInit| 的 {{NDEFRecordInit/data}} 是 {{NDEFMessageInit}} 的情况：|bytes| 是编码后的 <a>NDEF message</a>，由 {{NDEFRecord/toRecords()}} 解析。
+                    </p>
+                </li>
+                <li>
+                    如果 |bytes| 为 null，将 |record| 的 {{NDEFRecord/data}} 设置为 null。否则将它设置为新 {{DataView}}，该视图基于一个包含 |bytes| 的新 {{ArrayBuffer}}。
+                </li>
+            </ol>
+            <p>
                 要对给定 |record:NDEFRecord| 执行 <dfn>convert NDEFRecord.data bytes</dfn>，请运行以下步骤：
             </p>
             <ol class=algorithm data-link-for="NDEFRecord">
@@ -1493,8 +1635,8 @@
             </ol>
         </section> <!-- NDEFRecord dictionary -->
 
-        <section>
-            <h2><dfn>record type</dfn> 字符串</h2>
+        <section id="the-record-type-string">
+            <h2 id="x8-3-the-record-type-string"><dfn>record type</dfn> 字符串</h2>
             <p>
                 该字符串定义了 <a>NDEFRecord</a> 的允许记录类型。[[[#data-mapping]]] 节描述了它如何映射到 <a>NDEF record</a> 类型。
             </p>
@@ -1510,11 +1652,11 @@
                 <dd>
                     表示一个 <a>Text record</a> 的值。
                 </dd>
-                <dt>字符串 "<dfn>url</dfn>"</dt>
+                <dt>字符串 "<dfn id="dfn-url" data-lt="url">url</dfn>"</dt>
                 <dd>
                     表示一个 <a>URI record</a> 的值。
                 </dd>
-                <dt>字符串 "<dfn>smart-poster</dfn>"</dt>
+                <dt>字符串 "<dfn id="dfn-smart-poster-0" data-lt="smart-poster">smart-poster</dfn>"</dt>
                 <dd>
                     表示一个 <a>Smart poster</a> 记录的值。
                 </dd>
@@ -1560,7 +1702,7 @@
         </section>
 
         <section id="data-mapping">
-            <h3>数据映射</h3>
+            <h3 id="x8-4-data-mapping">数据映射</h3>
             <p>
                 从 <a>NDEFRecordInit</a> 的数据类型到 <a>NDEF record</a> 类型的映射（在 [[[#writing-content]]] 节中使用）如下：
             </p>
@@ -1593,7 +1735,7 @@
                     <td>"`T`"</td>
                 </tr>
                 <tr>
-                    <td><dfn>"`url`"</dfn></td>
+                    <td><dfn id="dfn-url-0" data-lt="&quot;url&quot;">"`url`"</dfn></td>
                     <td><i>未使用</i></td>
                     <td>{{DOMString}}</td>
                     <td>[=Well-known type record=]</td>
@@ -1601,7 +1743,7 @@
                     <td>"`U`"</td>
                 </tr>
                 <tr>
-                    <td nowrap><dfn>"`smart-poster`"</dfn></td>
+                    <td nowrap><dfn id="dfn-smart-poster-1" data-lt="&quot;smart-poster&quot;">"`smart-poster`"</dfn></td>
                     <td><i>未使用</i></td>
                     <td>{{NDEFMessageInit}}</td>
                     <td>[=Well-known type record=]</td>
@@ -1737,8 +1879,8 @@
     </section> <!-- Data types and content -->
 
 
-    <section data-dfn-for="NDEFReader" data-link-for="NDEFReader">
-        <h2>NDEFReader 对象</h2>
+    <section data-dfn-for="NDEFReader" data-link-for="NDEFReader" id="the-ndefreader-object">
+        <h2 id="x9-the-ndefreader-object">NDEFReader 对象</h2>
         <p>
             <dfn>NDEFReader</dfn> 是一个将 NFC 功能暴露给<a>browsing context</a> 的对象：当设备（如标签）位于磁感应场内时读取 <a>NDEF
                 messages</a>。此外，它也用于向范围内的 <a>NFC tag</a> 写入 <a>NDEF messages</a>。
@@ -1783,6 +1925,23 @@
             <dfn>NDEFReadingEventInit</dfn> 用于通过成员 <dfn>message</dfn> 以序列号和 <a>NDEFMessageInit</a> 数据来初始化新事件。如果未提供或为
             null 的 <dfn>serialNumber</dfn>，则使用空字符串初始化事件。
         </p>
+        <p>
+            <dfn data-dfn-for="NDEFReader">constructor()</dfn>的方法步骤不执行任何操作。新对象的内部槽位具有下文所给出的初始值。
+        </p>
+        <p>
+            <a data-cite="DOM#concept-event-constructor-ext">event constructing steps</a> 适用于 {{NDEFReadingEvent}}。给定 |event| 和 |eventInitDict:NDEFReadingEventInit|，运行以下步骤：
+        </p>
+        <ol class=algorithm>
+            <li>
+                将 |event| 的 {{NDEFReadingEvent/serialNumber}} 设置为 |eventInitDict| 的 {{NDEFReadingEventInit/serialNumber}}；如果该值为 null，则设置为空字符串。
+            </li>
+            <li>
+                运行 <a>create NDEFRecord objects</a>，输入为 |eventInitDict| 的 {{NDEFReadingEventInit/message}}，并将结果设为 |records|。
+            </li>
+            <li>
+                将 |event| 的 {{NDEFReadingEvent/message}} 设置为 [=new=] {{NDEFMessage}}，其 {{NDEFMessage/records}} 为 |records|。
+            </li>
+        </ol>
         <p class="note">
             虽然大多数标签都有稳定的唯一标识符（UID），但并非所有标签都有，有些标签甚至每次读取都会生成一个随机数。序列号通常由 4 或 7 个数字组成，以 `:` 分隔。
         </p>
@@ -1822,8 +1981,8 @@
         <p>
             <dfn data-dfn-for="NDEFReader">onreadingerror</dfn> 是一个 {{EventHandler}}，用于在读取期间发生错误时通知。
         </p>
-        <section>
-            <h3>与 settings object 关联的 NFC 状态</h3>
+        <section id="nfc-state-associated-with-the-settings-object">
+            <h3 id="x9-1-nfc-state-associated-with-the-settings-object">与 settings object 关联的 NFC 状态</h3>
             <p>
                 支持 NFC 的<a>active document</a> 的<a>relevant settings object</a> 关联一个 <dfn>NFC state</dfn> 记录，其包含以下<a
                     data-cite="ECMASCRIPT#sec-object-internal-methods-and-internal-slots">内部槽位</a>：
@@ -1873,13 +2032,13 @@
                 <dfn>activated reader objects</dfn> 是 <a>[[\ActivatedReaderList]]</a> 内部槽位的值。
             </p>
             <p>
-                <dfn>pending write tuple</dfn> 是 <a>[[\PendingWrite]]</a> 内部槽位的值。
+                <dfn data-local-lt="待处理的写入元组">pending write tuple</dfn> 是 <a>[[\PendingWrite]]</a> 内部槽位的值。
             </p>
             <p>
-                <dfn>pending makeReadOnly tuple</dfn> 是 <a>[[\PendingMakeReadOnly]]</a> 内部槽位的值。
+                <dfn data-local-lt="待处理的makeReadOnly元组">pending makeReadOnly tuple</dfn> 是 <a>[[\PendingMakeReadOnly]]</a> 内部槽位的值。
             </p>
             <p>
-                若 <a>[[\Suspended]]</a> 内部槽位为 true，则表示<dfn id="nfc-is-suspended">NFC is suspended</dfn>。
+                若 <a>[[\Suspended]]</a> 内部槽位为 true，则表示<dfn id="nfc-is-suspended" data-local-lt="NFC已暂停">NFC is suspended</dfn>。
             </p>
             <p>
                 要 <dfn id="suspend-nfc">suspend NFC</dfn>，将 <a>[[\Suspended]]</a> 内部槽位设为 true。
@@ -1892,18 +2051,18 @@
             </p>
         </section>
 
-        <section>
-            <h3>处理 NFC 适配器</h3>
+        <section id="handling-nfc-adapters">
+            <h3 id="x9-2-handling-nfc-adapters">处理 NFC 适配器</h3>
             实现可以（MAY）根据本规范中描述的算法步骤使用多个 <a>NFC adapter</a>。
         </section>
 
-        <section>
-            <h3>获取权限</h3>
+        <section id="obtaining-permission">
+            <h3 id="x9-3-obtaining-permission">获取权限</h3>
             <p>
                 Web NFC API 是一个 [=default powerful feature=]，其 [=powerful feature/name=] 为 "<code>nfc</code>"。
             </p>
             <div>
-                要<dfn>obtain permission</dfn>，执行以下步骤：
+                要<dfn data-local-lt="获取许可">obtain permission</dfn>，执行以下步骤：
                 <ol class=algorithm>
                     <li>
                         令 |state:PermissionState|</var> 为使用 "<code>nfc</code>" [=getting the current permission state=]
@@ -1928,8 +2087,8 @@
             </div>
         </section>
 
-        <section>
-            <h3>处理可见性变化</h3>
+        <section id="handling-visibility-change">
+            <h3 id="x9-4-handling-visibility-change">处理可见性变化</h3>
             <p>
                 本规范的 [=page visibility change steps=]，给定字符串 |visibilityState| 和 {{Document}} |document|，如下：
             </p>
@@ -1958,10 +2117,10 @@
             </p>
         </section>
 
-        <section>
-            <h3>中止挂起的写入操作</h3>
+        <section id="aborting-pending-write-operation">
+            <h3 id="x9-5-aborting-pending-write-operation">中止挂起的写入操作</h3>
             <div>
-                要尝试<dfn>abort a pending write operation</dfn>，执行以下步骤：
+                要尝试<dfn data-local-lt="中止待处理的写入操作">abort a pending write operation</dfn>，执行以下步骤：
                 <ol class=algorithm>
                     <li>
                         如果不存在<a>待处理的写入元组</a> |tuple|，则中止这些步骤。
@@ -1980,10 +2139,10 @@
             </div>
         </section>
 
-        <section>
-            <h3>中止挂起的只读化操作</h3>
+        <section id="aborting-pending-make-read-only-operation">
+            <h3 id="x9-6-aborting-pending-make-read-only-operation">中止挂起的只读化操作</h3>
             <div>
-                要尝试<dfn>abort a pending make read-only operation</dfn>，执行以下步骤：
+                要尝试<dfn data-local-lt="中止待处理的设为只读操作">abort a pending make read-only operation</dfn>，执行以下步骤：
                 <ol class=algorithm>
                     <li>
                         如果不存在<a>待处理的makeReadOnly元组</a> |tuple|，则中止这些步骤。
@@ -2004,8 +2163,8 @@
             </div>
         </section>
 
-        <section>
-            <h3>释放 NFC</h3>
+        <section id="releasing-nfc">
+            <h3 id="x9-7-releasing-nfc">释放 NFC</h3>
             <p>
                 要在<a>environment settings object</a> 上<dfn>release NFC</dfn>，执行以下步骤：
             </p>
@@ -2032,8 +2191,8 @@
             </p>
         </section> <!-- release NFC -->
 
-        <section data-dfn-for="NDEFWriteOptions">
-            <h3><dfn>NDEFWriteOptions</dfn> 字典</h3>
+        <section data-dfn-for="NDEFWriteOptions" id="the-ndefwriteoptions-dictionary">
+            <h3 id="x9-8-the-ndefwriteoptions-dictionary"><dfn>NDEFWriteOptions</dfn> 字典</h3>
             <pre class="idl">
       dictionary NDEFWriteOptions {
         boolean overwrite = true;
@@ -2049,8 +2208,8 @@
             </p>
         </section>
 
-        <section data-dfn-for="NDEFMakeReadOnlyOptions">
-            <h3><dfn>NDEFMakeReadOnlyOptions</dfn> 字典</h3>
+        <section data-dfn-for="NDEFMakeReadOnlyOptions" id="the-ndefmakereadonlyoptions-dictionary">
+            <h3 id="x9-9-the-ndefmakereadonlyoptions-dictionary"><dfn>NDEFMakeReadOnlyOptions</dfn> 字典</h3>
             <pre class="idl">
       dictionary NDEFMakeReadOnlyOptions {
         AbortSignal? signal;
@@ -2061,8 +2220,8 @@
             </p>
         </section>
 
-        <section data-dfn-for="NDEFScanOptions">
-            <h3><dfn>NDEFScanOptions</dfn> 字典</h3>
+        <section data-dfn-for="NDEFScanOptions" id="the-ndefscanoptions-dictionary">
+            <h3 id="x9-10-the-ndefscanoptions-dictionary"><dfn>NDEFScanOptions</dfn> 字典</h3>
             <pre class="idl">
         dictionary NDEFScanOptions {
           AbortSignal signal;
@@ -2079,12 +2238,12 @@
                 本节描述如何在定时器到期前，当某个 <a>NFC tag</a> 下次进入近距离范围时，向其写入一个 <a>NDEF message</a>。任一时刻，对于一个 <a>origin</a>
                 最多只能设置一个待写入的 <a>NDEF message</a>，直至当前消息被发送或写入被中止。
             </p>
-            <section>
-                <h3><strong>write()</strong> 方法</h3>
+            <section id="the-write-method">
+                <h3 id="x9-11-1-the-write-method"><strong>write()</strong> 方法</h3>
                 <div id="steps-write">
                     当
                     <dfn>NDEFReader.write</dfn> 方法被调用时，必须运行
-                    <dfn>写入消息</dfn> 算法：
+                    <dfn id="dfn-write-a-message" data-lt="write a message|写入消息">写入消息</dfn> 算法：
                     <ol class=algorithm>
                         <li>
                             令|p:Promise|为一个新的{{Promise}}对象。
@@ -2193,7 +2352,7 @@
                 </div>
 
                 <div id="steps-start-nfc-write">
-                    要<dfn>start the NFC write</dfn>，执行以下步骤：
+                    要<dfn data-local-lt="启动NFC写入">start the NFC write</dfn>，执行以下步骤：
                     <ol class=algorithm>
                         <li>
                             令 |p:Promise| 为 <a>pending write tuple</a> 的 promise。
@@ -2245,10 +2404,10 @@
             </section>
         </section> <!-- Writing content -->
 
-        <section>
-            <h3>创建 NDEF message</h3>
+        <section id="creating-ndef-message">
+            <h3 id="x9-12-creating-ndef-message">创建 NDEF message</h3>
             <div>
-                要<dfn>创建NDEF消息</dfn>，给定|source:NDEFMessageSource|，
+                要<dfn id="dfn-create-ndef-message" data-lt="create NDEF message|创建NDEF消息">创建NDEF消息</dfn>，给定|source:NDEFMessageSource|，
                 |context:string|和|recordsDepth:unsigned short|，
                 执行以下步骤：
                 <ol class=algorithm id="create-web-nfc-message" data-link-for="NDEFMessageSource">
@@ -2336,10 +2495,10 @@
                 </ol>
             </div>
 
-            <section>
-                <h3>检查已创建记录</h3>
+            <section id="check-created-records">
+                <h3 id="x9-12-1-check-created-records">检查已创建记录</h3>
                 <div>
-                    给定 |records: NDEFRecord sequence| 和 |context: string|，要<dfn>check created records</dfn>，执行以下步骤：
+                    给定 |records: NDEFRecord sequence| 和 |context: string|，要<dfn data-local-lt="检查已创建的记录">check created records</dfn>，执行以下步骤：
                     <ol class=algorithm>
                         <li>
                             若 |context| 为 `"smart-poster"` 且 |records| 并非恰好包含一个 <a>URI record</a>，或其包含多于一个的 <a>type
@@ -2363,10 +2522,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>创建 NDEF record</h3>
+            <section id="creating-ndef-record">
+                <h3 id="x9-12-2-creating-ndef-record">创建 NDEF record</h3>
                 <div>
-                    要根据|record:NDEFRecordInit|，
+                    要<dfn data-lt="create NDEF record" data-local-lt="创建NDEF记录">创建 NDEF record</dfn>，给定|record:NDEFRecordInit|，
                     |context:string|和|recordsDepth:unsigned short|，执行以下步骤：
                     <ol data-link-for="NDEFRecordInit">
                         <li>
@@ -2462,8 +2621,8 @@
                 </div>
             </section>
 
-            <section>
-                <h3>校验 external type</h3>
+            <section id="validating-external-type">
+                <h3 id="x9-12-3-validating-external-type">校验 external type</h3>
                 <div>
                     [[NFC-RTD]] 规定 external types 必须包含发布组织的 [=domain=] 名、一个冒号 `U+003A` (`:`)，以及至少一个字符长的类型名，例如
                     "`w3.org:member`"，全部以 ASCII 字符存储。
@@ -2496,7 +2655,7 @@
                     </li>
                 </ol>
                 <p>
-                    给定 |input:USVString|，要<dfn>validate external type</dfn>，执行以下步骤：
+                    给定 |input:USVString|，要<dfn data-local-lt="验证外部类型">validate external type</dfn>，执行以下步骤：
                 </p>
                 <ol class=algorithm id="validate-external-type">
                     <li>
@@ -2518,10 +2677,10 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>校验 local type</h3>
+            <section id="validating-local-type">
+                <h3 id="x9-12-4-validating-local-type">校验 local type</h3>
                 <p>
-                    给定 |input:USVString|，要<dfn>validate local type</dfn>，执行以下步骤：
+                    给定 |input:USVString|，要<dfn data-local-lt="验证本地类型">validate local type</dfn>，执行以下步骤：
                 </p>
                 <ol class=algorithm id="validate-local-type">
                     <li>
@@ -2542,10 +2701,10 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>将空记录映射到 NDEF</h3>
+            <section id="mapping-empty-record-to-ndef">
+                <h3 id="x9-12-5-mapping-empty-record-to-ndef">将空记录映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit|、|ndef|，要<dfn>map empty record to NDEF</dfn>，执行以下步骤：
+                    给定 |record:NDEFRecordInit|、|ndef|，要<dfn data-local-lt="将空记录映射到NDEF">map empty record to NDEF</dfn>，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <!--
           <li>
@@ -2576,11 +2735,11 @@
                 </div>
             </section>
 
-            <section>
-                <h3>将字符串映射到 NDEF</h3>
+            <section id="mapping-string-to-ndef">
+                <h3 id="x9-12-6-mapping-string-to-ndef">将字符串映射到 NDEF</h3>
                 <div>
                     要根据|record:NDEFRecordInit|和|ndef|
-                    <dfn>将文本映射到NDEF</dfn>，运行以下步骤：
+                    <dfn id="dfn-map-text-to-ndef" data-lt="map text to NDEF|将文本映射到NDEF">将文本映射到NDEF</dfn>，运行以下步骤：
                     <p class="note">
                         这很有用，尤其是客户端明确希望将文本写入一条
                         [=well-known type record=]。
@@ -2720,10 +2879,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>将 URL 映射到 NDEF</h3>
+            <section id="mapping-url-to-ndef">
+                <h3 id="x9-12-7-mapping-url-to-ndef">将 URL 映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit| 和 |ndef|，要<dfn>map a URL to NDEF</dfn>，执行以下步骤：
+                    给定 |record:NDEFRecordInit| 和 |ndef|，要<dfn data-local-lt="将URL映射到NDEF">map a URL to NDEF</dfn>，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
                             若 |record| 的 <a>mediaType</a> 不为 undefined，[= exception/throw =] 一个 {{TypeError}}。
@@ -2793,10 +2952,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>将二进制数据映射到 NDEF</h3>
+            <section id="mapping-binary-data-to-ndef">
+                <h3 id="x9-12-8-mapping-binary-data-to-ndef">将二进制数据映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit| 和 |ndef|，要<dfn>map binary data to NDEF</dfn>，执行以下步骤：
+                    给定 |record:NDEFRecordInit| 和 |ndef|，要<dfn data-local-lt="将二进制数据映射到NDEF">map binary data to NDEF</dfn>，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             若 |record| 的 <a>data</a> 类型不是 {{BufferSource}}，[= exception/throw =] 一个 {{TypeError}}。
@@ -2843,10 +3002,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>将 external 数据映射到 NDEF</h3>
+            <section id="mapping-external-data-to-ndef">
+                <h3 id="x9-12-9-mapping-external-data-to-ndef">将 external 数据映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit|、|ndef| 和 |recordsDepth:unsigned short|，要<dfn>map external data to
+                    给定 |record:NDEFRecordInit|、|ndef| 和 |recordsDepth:unsigned short|，要<dfn data-local-lt="将外部数据映射到NDEF">map external data to
                         NDEF</dfn>，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <!--
@@ -2928,10 +3087,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>将 local type 映射到 NDEF</h3>
+            <section id="mapping-local-type-to-ndef">
+                <h3 id="x9-12-10-mapping-local-type-to-ndef">将 local type 映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit|、|ndef|、|context:string| 和 |recordsDepth:unsigned short|，要<dfn>map local
+                    给定 |record:NDEFRecordInit|、|ndef|、|context:string| 和 |recordsDepth:unsigned short|，要<dfn data-local-lt="将本地类型映射到NDEF">map local
                         type to NDEF</dfn>，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
@@ -2945,7 +3104,7 @@
                             将 |ndef| 的 <a>TNF field</a> 设为 `1`（[=well-known type record=]）。
                         </li>
                         <li>
-                            令 |localTypeName| 为 |record| 的 <a>recordType</a> 中第一次出现 `U+003A` (`:`) 之后至末尾的部分。
+                            令 |localTypeName| 为 |record| 的 <a>recordType</a> 中第一次出现 `U+003A` (`:`) 之后至 |record| 的 <a>recordType</a> 末尾的部分。
                         </li>
                         <li>
                             将 |ndef| 的 <a>TYPE field</a> 设为 |localTypeName|，表示该<a>local type name</a>。
@@ -2998,10 +3157,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>将 smart poster 映射到 NDEF</h3>
+            <section id="mapping-smart-poster-to-ndef">
+                <h3 id="x9-12-11-mapping-smart-poster-to-ndef">将 smart poster 映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit|、|ndef| 和 |recordsDepth:unsigned short|，要<dfn>map smart poster to
+                    给定 |record:NDEFRecordInit|、|ndef| 和 |recordsDepth:unsigned short|，要<dfn data-local-lt="将智能海报映射到NDEF">map smart poster to
                         NDEF</dfn>，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
@@ -3030,10 +3189,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>将 absolute-URL 映射到 NDEF</h3>
+            <section id="mapping-absolute-url-to-ndef">
+                <h3 id="x9-12-12-mapping-absolute-url-to-ndef">将 absolute-URL 映射到 NDEF</h3>
                 <div>
-                    给定 |record:NDEFRecordInit|、|ndef| 和 |context:string|，要<dfn>map absolute-URL to NDEF</dfn>，执行以下步骤：
+                    给定 |record:NDEFRecordInit|、|ndef| 和 |context:string|，要<dfn data-local-lt="将绝对URL映射到NDEF">map absolute-URL to NDEF</dfn>，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             若 |context| 为 `"smart-poster"`，[= exception/throw =] 一个 {{TypeError}}。
@@ -3081,12 +3240,12 @@
                 本节描述当某个 <a>NFC tag</a> 在近距离范围内时，如何将其永久设为只读。任一时刻，对于一个 <a>origin</a> 最多只能有一个请求，直到该 <a>NFC tag</a>
                 被永久设为只读或操作被中止。
             </p>
-            <section>
-                <h3><strong>makeReadOnly()</strong> 方法</h3>
+            <section id="the-makereadonly-method">
+                <h3 id="x9-13-1-the-makereadonly-method"><strong>makeReadOnly()</strong> 方法</h3>
                 <div id="steps-make-read-only">
                     当
                     <dfn>NDEFReader.makeReadOnly</dfn> 方法被调用时，必须运行
-                    <dfn>将NFC标签永久设为只读</dfn>算法：
+                    <dfn id="dfn-make-an-nfc-tag-permanently-read-only" data-lt="make an NFC tag permanently read-only|将NFC标签永久设为只读">将NFC标签永久设为只读</dfn>算法：
                     <ol class=algorithm>
                         <li>
                             令|p:Promise|为一个新的{{Promise}}对象。
@@ -3180,7 +3339,7 @@
                 </div>
 
                 <div id="steps-start-nfc-make-read-only">
-                    要<a>启动NFC只读设置</a>，请运行以下步骤：
+                    要<dfn data-lt="start the NFC make read-only|启动NFC只读设置" data-local-lt="启动NFC只读设置">启动NFC只读设置</dfn>，请运行以下步骤：
                     <ol class=algorithm>
                         <li>
                             令|p:Promise|为<a>待处理的makeReadOnly元组</a>的承诺。
@@ -3220,8 +3379,8 @@
             </section>
         </section> <!-- making-content-read-only content -->
 
-        <section>
-            <h3>监听内容</h3>
+        <section id="listening-for-content">
+            <h3 id="x9-14-listening-for-content">监听内容</h3>
             <p>
                 要监听 <a>NFC content</a>，客户端必须通过调用 <a>NDEFReader.scan()</a> 激活一个 {{NDEFReader}} 实例。当在其上附加 "`reading`"
                 事件的监听器时，客户端即可访问 <a>NFC content</a>。
@@ -3231,8 +3390,8 @@
                     message</a>。
             </p>
 
-            <section>
-                <h3><strong>scan()</strong> 方法</h3>
+            <section id="the-scan-method">
+                <h3 id="x9-14-1-the-scan-method"><strong>scan()</strong> 方法</h3>
                 <p>
                     传入的 <a>NFC content</a> 会通过 {{NDEFReader}} 实例进行匹配。
                 </p>
@@ -3302,8 +3461,8 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NFC 读取算法</h3>
+            <section id="the-nfc-reading-algorithm">
+                <h3 id="x9-14-2-the-nfc-reading-algorithm">NFC 读取算法</h3>
                 要接收 <a>NDEF</a> 内容，运行 <dfn>NFC reading algorithm</dfn>：
                 <ol class=algorithm id="parse-ndef">
                     <li>
@@ -3363,8 +3522,8 @@
                 </ol>
             </section>
 
-            <section data-link-for="NDEFReadingEvent">
-                <h3>分发 NFC 内容</h3>
+            <section data-link-for="NDEFReadingEvent" id="dispatching-nfc-content">
+                <h3 id="x9-14-3-dispatching-nfc-content">分发 NFC 内容</h3>
                 <p>
                     给定类型为 <a>serialNumber</a> 的 |serialNumber:serialNumber| 和类型为 <a>NDEFMessage</a> 的
                     |message:NDEFMessage|，要<dfn>dispatch NFC content</dfn>，执行以下步骤：
@@ -3384,10 +3543,10 @@
         </section>
 
         <section id="steps-receiving">
-            <h3>解析内容</h3>
+            <h3 id="x9-15-parsing-content">解析内容</h3>
 
-            <section>
-                <h3>从字节解析记录</h3>
+            <section id="parsing-records-from-bytes">
+                <h3 id="x9-15-1-parsing-records-from-bytes">从字节解析记录</h3>
                 给定 |bytes:byte sequence| 和 |context: string|，要<dfn>parse records from bytes</dfn>，执行以下步骤：
                 <ol class=algorithm>
                     <li>
@@ -3485,9 +3644,9 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>检查已解析记录</h3>
-                给定 |records: NDEFRecord sequence| 和 |context: string|，要<dfn>check parsed records</dfn>，执行以下步骤：
+            <section id="check-parsed-records">
+                <h3 id="x9-15-2-check-parsed-records">检查已解析记录</h3>
+                给定 |records: NDEFRecord sequence| 和 |context: string|，要<dfn data-local-lt="检查已解析的记录">check parsed records</dfn>，执行以下步骤：
                 <ol class=algorithm>
                     <li>
                         若 |context| 为 `"smart-poster"` 且 |records| 并非恰好包含一个 <a>URI record</a>，或其包含多于一个的 <a>type
@@ -3519,10 +3678,10 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>解析 NDEF 记录</h3>
+            <section id="parsing-ndef-records">
+                <h3 id="x9-15-3-parsing-ndef-records">解析 NDEF 记录</h3>
                 <div>
-                    要<dfn>解析NDEF记录</dfn>，根据|ndef|和|context:string|将其解析为
+                    要<dfn id="dfn-parse-an-ndef-record" data-lt="parse an NDEF record|解析NDEF记录">解析NDEF记录</dfn>，根据|ndef|和|context:string|将其解析为
                     |record:NDEFRecord|，请运行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -3642,10 +3801,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>解析 NDEF well-known `T` 记录</h3>
+            <section id="parsing-ndef-well-known-t-records">
+                <h3 id="x9-15-4-parsing-ndef-well-known-t-records">解析 NDEF well-known `T` 记录</h3>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse an NDEF text record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析NDEF文本记录">parse an NDEF text record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`text`"。
@@ -3715,10 +3874,10 @@
                 </aside>
             </section>
 
-            <section>
-                <h3>解析 NDEF well-known `U` 记录</h3>
+            <section id="parsing-ndef-well-known-u-records">
+                <h3 id="x9-15-5-parsing-ndef-well-known-u-records">解析 NDEF well-known `U` 记录</h3>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse an NDEF URL record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析NDEF URL记录">parse an NDEF URL record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`url`"。
@@ -3757,10 +3916,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>解析 NDEF well-known `Sp` 记录</h3>
+            <section id="parsing-ndef-well-known-sp-records">
+                <h3 id="x9-15-6-parsing-ndef-well-known-sp-records">解析 NDEF well-known `Sp` 记录</h3>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse an NDEF smart-poster record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析NDEF智能海报记录">parse an NDEF smart-poster record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`smart-poster`"。
@@ -3786,7 +3945,7 @@
                     </ol> <!-- parsing NDEF smart-poster record -->
                 </div>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse a smart-poster size record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析智能海报大小记录">parse a smart-poster size record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`:s`"。
@@ -3812,7 +3971,7 @@
                     </ol>
                 </div>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse a smart-poster type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析智能海报类型记录">parse a smart-poster type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`:t`"。
@@ -3835,7 +3994,7 @@
                     </ol>
                 </div>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse a smart-poster action record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析智能海报操作记录">parse a smart-poster action record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`:act`"。
@@ -3862,10 +4021,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>解析 local type 记录</h3>
+            <section id="parsing-local-type-records">
+                <h3 id="x9-15-7-parsing-local-type-records">解析 local type 记录</h3>
                 <div>
-                    给定 |ndef|，要<dfn>parse a local type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndef|，要<dfn data-local-lt="解析本地类型记录">parse a local type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`:`"（`U+003A`）与 |ndef| 的 |type:string| 连接后的结果。
@@ -3886,10 +4045,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>解析 NDEF MIME type 记录</h3>
+            <section id="parsing-ndef-mime-type-records">
+                <h3 id="x9-15-8-parsing-ndef-mime-type-records">解析 NDEF MIME type 记录</h3>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse an NDEF MIME type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析NDEF MIME类型记录">parse an NDEF MIME type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`mime`"。
@@ -3911,10 +4070,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>解析 NDEF absolute-URL 记录</h3>
+            <section id="parsing-ndef-absolute-url-records">
+                <h3 id="x9-15-9-parsing-ndef-absolute-url-records">解析 NDEF absolute-URL 记录</h3>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse an NDEF absolute-URL record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析NDEF绝对URL记录">parse an NDEF absolute-URL record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`absolute-url`"。
@@ -3935,10 +4094,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>解析 NDEF external type 记录</h3>
+            <section id="parsing-ndef-external-type-records">
+                <h3 id="x9-15-10-parsing-ndef-external-type-records">解析 NDEF external type 记录</h3>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse an NDEF external type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析NDEF外部类型记录">parse an NDEF external type record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             若对记录的 |ndefRecord| 的 <a>TYPE field</a> 运行 [=validate external type=] 返回 false，返回 null。
@@ -3976,10 +4135,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>解析 NDEF unknown type 记录</h3>
+            <section id="parsing-ndef-unknown-type-records">
+                <h3 id="x9-15-11-parsing-ndef-unknown-type-records">解析 NDEF unknown type 记录</h3>
                 <div>
-                    给定 |ndefRecord|，要<dfn>parse an NDEF unknown record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
+                    给定 |ndefRecord|，要<dfn data-local-lt="解析NDEF未知记录">parse an NDEF unknown record</dfn> 将其解析为 |record:NDEFRecord|，执行以下步骤：
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             将 |record| 的 <a>recordType</a> 设为 "`unknown`"。
@@ -4004,13 +4163,13 @@
     </section>
 
     <!-- - - - - - - - - - - - - - - The Blocklist - - - - - - - - - - - - - - - -->
-    <section>
+    <section id="the-blocklist">
         <h2 id="blocklist">阻止列表</h2>
         <p>
             本规范依赖一个阻止列表文件来限制网站可访问的 NFC 设备集合。
         </p>
         <p>
-            在 |url:URL| 处<dfn>解析阻止列表</dfn>的结果是一个历史字节十六进制值的列表，由以下算法生成：
+            在 |url:URL| 处<dfn id="dfn-parsing-the-blocklist" data-lt="parsing the blocklist|解析阻止列表">解析阻止列表</dfn>的结果是一个历史字节十六进制值的列表，由以下算法生成：
         <ol class=algorithm>
             <li>
                 获取 |url:URL|，并令 |contents:string| 为其主体，按 UTF-8 解码。
@@ -4057,10 +4216,10 @@
     </section>
 
     <!-- - - - - - - - - - - - - Security and Privacy - - - - - - - - - - - - - -->
-    <section>
+    <section id="security-and-privacy">
         <h2 id="security">安全与隐私</h2>
-        <section>
-            <h3>信任链</h3>
+        <section id="chain-of-trust">
+            <h3 id="x11-1-chain-of-trust">信任链</h3>
             <p>
                 实现需要确保当用户授权 Web NFC API 的某个方法时，只执行该操作且无任何副作用。
             </p>
@@ -4081,8 +4240,8 @@
                 关于 MIME 类型的一般安全注意事项见 [[RFC2048]] 和 [[RFC2046]]。
             </p>
         </section>
-        <section>
-            <h3>隐私影响与实现考量</h3>
+        <section id="privacy-implications-and-implementation-considerations">
+            <h3 id="x11-2-privacy-implications-and-implementation-considerations">隐私影响与实现考量</h3>
             <p>
                 与条形码或二维码的比较是恰当的，因为 NFC 标签是另一种非人可读的数据交换方式，共享它们可能带来意想不到的隐私与安全影响。网站读取二维码时，必须使用打断式
                 UI（相机）来拍摄图像，使用户清楚该图像（包括二维码）的内容将可供网页使用，从而明确告知用户正在进行扫描。
@@ -4102,13 +4261,13 @@
             <p>
                 可采用多种方式实现，例如播放提示音，或在扫描可能发生时显示持续的 UI，比如带有随时可取消能力的模态对话框。
             </p>
-            <img class="illustration" src="https://w3c.github.io/web-nfc/images/scan.jpg">
+            <img class="illustration" src="https://w3c-cg.github.io/web-nfc/images/scan.jpg">
             <p>
                 实现还可以显示即将上传的数据，推迟数据分享直到用户确认，甚至显示允许用户选择要分享的记录的 UI。
             </p>
-            <img class="illustration" src="https://w3c.github.io/web-nfc/images/approve.jpg">
-            <section>
-                <h4>扫描期间的读写</h4>
+            <img class="illustration" src="https://w3c-cg.github.io/web-nfc/images/approve.jpg">
+            <section id="reading-and-writing-during-a-scan">
+                <h4 id="x11-2-1-reading-and-writing-during-a-scan">扫描期间的读写</h4>
                 <p>
                     当用户扫描标签时，网页应用可读取标签上的数据；若其不是只读，也可以向标签写入数据。面向私人使用的消费者贴纸（例如创客社区）通常是未上锁的（可读+可写），而商业部署的 NFC 通常是只读的。
                 </p>
@@ -4132,8 +4291,8 @@
                     私密和意外的数据也可能存储在文件中（例如文字处理文档、PDF 或相机图像），并通过文件上传 API 上传。与文件上传相比，Web NFC API 所采用的缓解措施更强，且数据更不可能与个人直接关联。
                 </p>
             </section>
-            <section>
-                <h4>扫描期间的读写</h4>
+            <section id="reading-and-writing-during-a-scan-0">
+                <h4 id="x11-2-2-reading-and-writing-during-a-scan">扫描期间的读写</h4>
                 <p>
                     对标签的扫描还可能暴露用户位置——若网站能够识别标签并知道该标签在现实世界中的位置（例如安装在博物馆内部）。也可能通过某些线索推断位置，例如 FeliCa NFC 标签多用于日本，但 Web NFC
                     并不会透露所用的标签技术。
@@ -4142,8 +4301,8 @@
                     这并不会把网络广告与跟踪模型带入现实世界，因为这需要用户的操作，且不能在后台触发；通过良好的 UX 应清楚地表明扫描处于激活状态。
                 </p>
             </section>
-            <section>
-                <h4>覆盖现有数据</h4>
+            <section id="overwriting-existing-data">
+                <h4 id="x11-2-3-overwriting-existing-data">覆盖现有数据</h4>
                 <p>
                     还存在担忧：向 NFC 标签写入可能损坏或“变砖”。由于 NFC 标签被设计为可由多个用户应用读取，NDEF 标签提供了便捷方式可将设备永久设为只读，甚至可在工厂中配置为只读。
                 </p>
@@ -4153,30 +4312,30 @@
             </section>
         </section>
 
-        <section>
-            <h3>使用 NFC 时应告知用户的事项</h3>
+        <section id="things-that-users-should-be-made-aware-of-when-using-nfc">
+            <h3 id="x11-3-things-that-users-should-be-made-aware-of-when-using-nfc">使用 NFC 时应告知用户的事项</h3>
             <p>
                 本节列出用户在使用 NFC 时应当了解的一些事项。建议实现方在执行相关 NFC 操作之前或期间，帮助用户了解这些事实。
             </p>
-            <h4>读取的数据会与站点共享</h4>
+            <h4 id="x11-3-1-data-that-is-read-is-shared-with-site">读取的数据会与站点共享</h4>
             <p>
                 当站点有权读取 NFC 内容时，被扫描标签的数据将与该站点共享，类似上传文件和图片。与任何站点一样，是否信任站点以适当、预期的方式处理这些数据取决于用户。
             </p>
-            <h4>站点可能修改并覆盖未设为只读的标签数据</h4>
+            <h4 id="x11-3-2-a-site-may-modify-and-overwrite-data-of-tags-that-are-not-made-read-only">站点可能修改并覆盖未设为只读的标签数据</h4>
             <p>
                 已部署的 NFC 方案（例如商店中的标签）应始终设为只读，以确保不会因错误或恶意行为而被修改。
             </p>
             <p>
                 私人标签和贴纸往往出厂即未上锁（可写），用户应意识到此类标签在被扫描时可能被覆盖/修改。
             </p>
-            <h4>读取固定（例如已安装）标签可能暴露读取位置</h4>
+            <h4 id="x11-3-3-reading-a-fixed-e-g-mounted-tag-may-expose-reading-location">读取固定（例如已安装）标签可能暴露读取位置</h4>
             <p>
                 固定标签可能在数据中编码其 ID 或位置，这意味着读取该标签会将此信息暴露给知道该标签物理位置的站点，从而推断读取发生的位置。这与登录某项服务相结合，可能将你的位置信息分享给该站点。
             </p>
             <p>
                 写入的数据可被其他具有读取权限的应用和站点读取。任何标签上的 NDEF 数据都可被具有相应访问权限的任何应用或网站读取，因此若不希望如此，数据应以安全方式加密，使仅有被授权者能够读取。
             </p>
-            <h4>读取场内可能同时存在多个标签</h4>
+            <h4 id="x11-3-4-multiple-tags-may-be-within-the-reading-field-at-the-same-time">读取场内可能同时存在多个标签</h4>
             <p>
                 NFC 一次只能读取一个标签，但可以检测到多个标签，并可在其中选择一个进行通信。
             </p>
@@ -4199,8 +4358,8 @@
             </p>
         </section>
 
-        <section class="informative">
-            <h2>资产</h2>
+        <section class="informative" id="assets">
+            <h2 id="x11-4-assets">资产</h2>
             <div>
                 需要保护的资产包括：
                 <ul>
@@ -4223,8 +4382,8 @@
             </div>
         </section>
 
-        <section class="informative">
-            <h2>攻击者模型</h2>
+        <section class="informative" id="attacker-model">
+            <h2 id="x11-5-attacker-model">攻击者模型</h2>
             <p>
                 已考虑以下攻击者模式：
             <ul>
@@ -4243,16 +4402,16 @@
             </p>
         </section>
 
-        <section class="informative">
-            <h3>威胁</h3>
+        <section class="informative" id="threats">
+            <h3 id="x11-6-threats">威胁</h3>
             <p>
                 NFC 安全简介见<a
                     href="https://resources.infosecinstitute.com/near-field-communication-nfc-technology-vulnerabilities-and-principal-attack-schema/">此处</a>。Web
                 NFC 的潜在威胁如下。
             </p>
 
-            <section>
-                <h4>指纹识别与数据收集</h4>
+            <section id="fingerprinting-and-data-collection">
+                <h4 id="x11-6-1-fingerprinting-and-data-collection">指纹识别与数据收集</h4>
                 <dl>
                     <dt><strong>威胁描述</strong></dt>
                     <dd>
@@ -4276,8 +4435,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>NFC 标签被修改</h4>
+            <section id="nfc-tag-modification">
+                <h4 id="x11-6-2-nfc-tag-modification">NFC 标签被修改</h4>
                 <dl>
                     <dt><strong>威胁描述</strong></dt>
                     <dd>
@@ -4299,8 +4458,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>传输中的 NDEF 记录被修改</h4>
+            <section id="ndef-record-modification-in-transit">
+                <h4 id="x11-6-3-ndef-record-modification-in-transit">传输中的 NDEF 记录被修改</h4>
                 <dl>
                     <dt><strong>威胁描述</strong></dt>
                     <dd>
@@ -4323,8 +4482,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>NDEF 记录载荷泄露</h4>
+            <section id="ndef-record-payload-disclosure">
+                <h4 id="x11-6-4-ndef-record-payload-disclosure">NDEF 记录载荷泄露</h4>
                 <dl>
                     <dt><strong>威胁描述</strong></dt>
                     <dd>
@@ -4345,8 +4504,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>通过恶意 NFC 标签的主动攻击</h4>
+            <section id="active-attack-via-malicious-nfc-tag">
+                <h4 id="x11-6-5-active-attack-via-malicious-nfc-tag">通过恶意 NFC 标签的主动攻击</h4>
                 <dl>
                     <dt><strong>威胁描述</strong></dt>
                     <dd>
@@ -4371,9 +4530,9 @@
             </section>
         </section>
 
-        <section class="informative">
-            <h2>实现的安全机制</h2>
-            <section>
+        <section class="informative" id="security-mechanisms-for-implementations">
+            <h2 id="x11-7-security-mechanisms-for-implementations">实现的安全机制</h2>
+            <section id="obtaining-permission-0">
                 <h3><dfn>Obtaining permission</dfn></h3>
                 <p>
                     实现应（SHOULD）使用一种机制来 <a>obtain permission</a>，例如由用户显式授予的权限。建议 UA 使用 [[[PERMISSIONS]]] API 来实现与 NFC
@@ -4390,17 +4549,17 @@
                 </p>
             </section>
         </section>
-        <section class="informative">
-            <h2>应用的安全机制</h2>
-            <section>
-                <h3>加密 <a>NFC content</a></h3>
+        <section class="informative" id="security-mechanisms-for-applications">
+            <h2 id="x11-8-security-mechanisms-for-applications">应用的安全机制</h2>
+            <section id="encrypting-nfc-content">
+                <h3 id="x11-8-1-encrypting-nfc-content">加密 <a>NFC content</a></h3>
                 <p>
                     为信任通过 NFC 交换的数据的机密性，应用可以使用基于公钥基础设施（PKI）进行密钥管理的加密 <a>NFC content</a>。密钥管理不在 Web NFC 的范围内。
                 </p>
             </section>
 
-            <section>
-                <h3>为 NDEF 记录签名</h3>
+            <section id="signing-ndef-records">
+                <h3 id="x11-8-2-signing-ndef-records">为 NDEF 记录签名</h3>
                 <p>
                     为信任通过 NFC 交换的数据的完整性，用户代理可（MAY）使用基于公钥基础设施的 <a>NDEF signature</a> 进行密钥管理。
                 </p>
@@ -4414,27 +4573,27 @@
                 <p>
                     为缓解 <a
                         href="https://www.researchgate.net/publication/224227216_Security_Vulnerabilities_of_the_NDEF_Signature_Record_Type">
-                        已知漏洞</a>，建议应用始终使用单个 <a>NDEF signature</a> 为整个 <a>NDEF message</a> 签名，并使用正确的工具链与安全策略来创建与验证签名。
+                        已知漏洞</a>（涉及 <a>NDEF signature</a>），建议应用始终为整个 <a>NDEF message</a> 使用一个 <a>NDEF signature</a> 签名，并使用正确的工具链与安全策略来创建与验证签名。
                 </p>
             </section>
 
         </section>
 
-        <section>
-            <h3>安全策略</h3>
+        <section id="security-policies">
+            <h3 id="x11-9-security-policies">安全策略</h3>
             <p>
                 本节列出实现的规范性安全策略。
             </p>
 
-            <section>
-                <h4>安全上下文</h4>
+            <section id="secure-context">
+                <h4 id="x11-9-1-secure-context">安全上下文</h4>
                 <p>
                     只有<a>secure contexts</a>才允许访问 <a>NFC content</a>。浏览器可（MAY）仅为开发目的而忽略此规则。
                 </p>
             </section>
 
-            <section>
-                <h4>可见文档</h4>
+            <section id="visible-document">
+                <h4 id="x11-9-2-visible-document">可见文档</h4>
                 <p>
                     Web NFC 功能仅允许用于 <a>top-level browsing context</a> 的 {{Document}}，且其 {{Document/visibilityState}} 为
                     `"visible"`。
@@ -4445,8 +4604,8 @@
                 </p>
             </section>
 
-            <section>
-                <h4>权限控制</h4>
+            <section id="permissions-controls">
+                <h4 id="x11-9-3-permissions-controls">权限控制</h4>
                 <p>
                     将 <a>NFC tag</a> 永久设为只读必须（MUST）<a>obtain permission</a>，否则失败。见 [[[#making-content-read-only]]] 一节。
                 </p>
@@ -4461,30 +4620,30 @@
                 </p>
             </section>
 
-            <section>
-                <h4>阻止列表</h4>
+            <section id="blocklist-0">
+                <h4 id="x11-9-4-blocklist">阻止列表</h4>
                 <p>
                     Web NFC 包含一个 <a>blocklist</a>，用于阻止存在漏洞的 NFC 设备被网站利用。
                 </p>
             </section>
 
-            <section>
-                <h4>警示物理位置泄露风险</h4>
+            <section id="warn-about-risk-of-physical-location-leak">
+                <h4 id="x11-9-5-warn-about-risk-of-physical-location-leak">警示物理位置泄露风险</h4>
                 <p>
                     在监听与写入 <a>NFC content</a> 时，UA 可（MAY）警示用户：给定的 <a>origin</a> 可能能够推断物理位置。
                 </p>
             </section>
 
-            <section>
-                <h4>限制自动处理</h4>
+            <section id="restrict-automatic-handling">
+                <h4 id="x11-9-6-restrict-automatic-handling">限制自动处理</h4>
                 <p>
                     当 <a>NFC content</a> 的载荷数据不受信任时，UA 不得（MUST NOT）使用其自动处理内容，例如自动打开 <a>NFC tag</a> 中发现的 URL
                     所指向的网页、安装应用或执行其他操作，除非用户批准。
                 </p>
             </section>
 
-            <section>
-                <h4>对 <a>NFC content</a> 进行签名</h4>
+            <section id="signing-nfc-content">
+                <h4 id="x11-9-7-signing-nfc-content">对 <a>NFC content</a> 进行签名</h4>
                 <div>
                     建议应用实现以下策略：
                     <ul>
@@ -4521,8 +4680,8 @@
     </section>
 
     <!-- - - - - - - - - - - - - - - Acknowledgments - - - - - - - - - - - - - -->
-    <section>
-        <h2>致谢</h2>
+    <section id="acknowledgments">
+        <h2 id="b-acknowledgments">致谢</h2>
         <p>
             编辑谨此感谢 Jeffrey Yasskin、Anne van Kesteren、Anssi Kostiainen、Domenic Denicola、Daniel Ehrenberg、Jonas
             Sicking、Don Coleman、Salvatore Iovene、Rijubrata Bhaumik、Wanming Lin、Han Leon、Ryan Sleevi、Balázs
