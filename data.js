@@ -91,7 +91,7 @@ const linkGroups = [
             {
                 text: "WebAssembly JavaScript Interface",
                 href: "https://htmlspecs.com/wasm-js-api-2/",
-                src: "https://www.w3.org/TR/2026/CRD-wasm-js-api-2-20261203/",
+                src: "https://www.w3.org/TR/2026/CRD-wasm-js-api-2-20261208/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "CRD"
