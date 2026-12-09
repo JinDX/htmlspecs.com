@@ -2036,7 +2036,7 @@ const linkGroups = [
             {
                 text: "Open Screen Application Protocol",
                 href: "https://htmlspecs.com/openscreen-application/",
-                src: "https://www.w3.org/TR/2026/WD-openscreen-application-20261208/",
+                src: "https://www.w3.org/TR/2026/WD-openscreen-application-20261209/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
