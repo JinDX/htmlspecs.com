@@ -266,7 +266,7 @@ const linkGroups = [
                 text: "ECMAScript® 2027 Internationalization API Specification",
                 href: "https://htmlspecs.com/ecma402/",
                 src: "https://tc39.es/ecma402/",
-                "last-modified": "Mon, 07 Dec 2026 03:15:37 GMT",
+                "last-modified": "Thu, 10 Dec 2026 22:21:18 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
