@@ -43,7 +43,13 @@ function sleep(ms) {
 
 function parseW3TrUrl(url) {
   try {
-    const pathname = new URL(url).pathname;
+    const { protocol, host, pathname, search } = new URL(url);
+    if (
+      !['http:', 'https:'].includes(protocol) ||
+      !['www.w3.org', 'w3.org'].includes(host)
+    ) {
+      return null;
+    }
 
     const match = pathname.match(
       /^\/TR\/(\d{4})\/([A-Z][A-Z0-9]*)-(.+)-(\d{8})\/?$/
@@ -57,7 +63,8 @@ function parseW3TrUrl(url) {
       year: match[1],
       status: match[2],
       shortname: match[3],
-      date: match[4]
+      date: match[4],
+      key: pathname.replace(/\/+$/, '') + search
     };
   } catch {
     return null;
@@ -124,17 +131,6 @@ function getApiShortname(spec) {
   } catch {
     return match[1];
   }
-}
-
-function isLaterW3Version(currentUrl, latestUrl) {
-  const current = parseW3TrUrl(currentUrl);
-  const latest = parseW3TrUrl(latestUrl);
-
-  if (!current || !latest) {
-    return false;
-  }
-
-  return latest.date > current.date;
 }
 
 async function getJsonWithRetry(url, maxRetry = 2) {
@@ -713,10 +709,11 @@ const checkLinks = async (
           return;
         }
 
-        const apiUrl =
+        const versionsUrl =
           'https://api.w3.org/specifications/' +
           encodeURIComponent(shortname) +
-          '/versions/latest';
+          '/versions/';
+        const apiUrl = versionsUrl + 'latest';
 
         try {
           const currentSpec =
@@ -737,48 +734,49 @@ const checkLinks = async (
             return;
           }
 
-          const apiShortname =
-            getApiShortname(
-              currentSpec
-            );
+          const current = parseW3TrUrl(link.src);
+          const latest = parseW3TrUrl(latestUrl);
 
-          if (
-            apiShortname &&
-            apiShortname.toLowerCase() !==
-            shortname.toLowerCase()
-          ) {
-            logResult(
-              `- Note: ${link.text} W3C shortname has changed or redirects: \`${shortname}\` → \`${apiShortname}\`\n` +
-              `  - Original link: ${link.src}\n` +
-              `  - API latest specification: ${latestUrl} ✨`
-            );
-
+          // A REST API alias can change without a new dated publication.
+          if (current && latest && current.key === latest.key) {
             showProgress();
             return;
           }
 
-          if (
-            isLaterW3Version(
-              link.src,
-              latestUrl
-            )
-          ) {
-            const current =
-              parseW3TrUrl(link.src);
+          const isNewer = current && latest && latest.date > current.date;
+          const apiShortname = getApiShortname(currentSpec);
+          const changedPublicationName =
+            current && latest && current.shortname !== latest.shortname;
+          const unverifiedApiAlias =
+            (!current || !latest) && apiShortname &&
+            apiShortname.toLowerCase() !== shortname.toLowerCase();
 
-            const latest =
-              parseW3TrUrl(latestUrl);
+          if (changedPublicationName || unverifiedApiAlias) {
+            // A different publication name may be another spec in the same series.
+            const previousSpec = isNewer && apiShortname
+              ? await getJsonWithRetry(versionsUrl + current.date, 1).catch(() => null)
+              : null;
+            const previous = previousSpec && parseW3TrUrl(previousSpec.uri);
+            const sameSpecification =
+              previous && previous.key === current.key &&
+              getApiShortname(previousSpec) === apiShortname;
 
+            if (!sameSpecification) {
+              logResult(
+                `- Note: ${link.text} W3C publication needs review (could not confirm the same specification).\n` +
+                `  - Original link: ${link.src}\n` +
+                `  - API latest specification: ${latestUrl}`
+              );
+
+              showProgress();
+              return;
+            }
+          }
+
+          if (isNewer) {
             let statusInfo = '';
 
-            if (
-              current &&
-              latest &&
-              current.status &&
-              latest.status &&
-              current.status !==
-              latest.status
-            ) {
+            if (current.status !== latest.status) {
               statusInfo =
                 `\n  - Status: ${current.status} → ${latest.status}`;
             }
