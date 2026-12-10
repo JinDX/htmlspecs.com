@@ -1250,7 +1250,7 @@ const linkGroups = [
                 text: "Cross-Origin Storage",
                 href: "https://htmlspecs.com/cross-origin-storage/",
                 src: "https://wicg.github.io/cross-origin-storage/",
-                "last-modified": "Mon, 07 Dec 2026 13:16:05 GMT",
+                "last-modified": "Wed, 09 Dec 2026 15:57:21 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
