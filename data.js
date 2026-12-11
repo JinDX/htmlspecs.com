@@ -1860,7 +1860,7 @@ const linkGroups = [
             {
                 text: "Identifiers for WebRTC&#39;s Statistics API",
                 href: "https://htmlspecs.com/webrtc-stats/",
-                src: "https://www.w3.org/TR/2025/CRD-webrtc-stats-20250925/",
+                src: "https://www.w3.org/TR/2026/CRD-webrtc-stats-20261210/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "CRD"
