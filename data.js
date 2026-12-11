@@ -2989,7 +2989,7 @@ const linkGroups = [
             {
                 text: "A Well-Known URL for Relying Party Passkey Endpoints",
                 href: "https://htmlspecs.com/passkey-endpoints/",
-                src: "https://www.w3.org/TR/2026/WD-passkey-endpoints-1-20260114/",
+                src: "https://www.w3.org/TR/2026/WD-passkey-endpoints-1-20261211/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
