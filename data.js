@@ -2560,7 +2560,7 @@ const linkGroups = [
             {
                 text: "Resource Timing",
                 href: "https://htmlspecs.com/resource-timing/",
-                src: "https://www.w3.org/TR/2026/CRD-resource-timing-20261130/",
+                src: "https://www.w3.org/TR/2026/CRD-resource-timing-20261211/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "CRD"
