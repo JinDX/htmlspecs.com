@@ -2553,7 +2553,7 @@ const linkGroups = [
                 text: "Soft Navigations and Interaction Contentful Paint",
                 href: "https://htmlspecs.com/soft-navigations/",
                 src: "https://wicg.github.io/soft-navigations/",
-                "last-modified": "Sat, 05 Dec 2026 17:28:28 GMT",
+                "last-modified": "Sat, 12 Dec 2026 14:32:14 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
