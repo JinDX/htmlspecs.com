@@ -1732,7 +1732,7 @@ const linkGroups = [
             {
                 text: "Window Management",
                 href: "https://htmlspecs.com/window-management/",
-                src: "https://www.w3.org/TR/2026/WD-window-management-20261110/",
+                src: "https://www.w3.org/TR/2026/WD-window-management-20261211/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
