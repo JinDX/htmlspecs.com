@@ -576,7 +576,7 @@ const linkGroups = [
             {
                 text: "Linked Web Storage Use Cases",
                 href: "https://htmlspecs.com/lws-ucs/",
-                src: "https://www.w3.org/TR/2026/DNOTE-lws-ucs-20260210/",
+                src: "https://www.w3.org/TR/2026/DNOTE-lws-ucs-20261214/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "DNOTE"
