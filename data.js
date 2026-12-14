@@ -195,10 +195,10 @@ const linkGroups = [
             {
                 text: "Web Sustainability Guidelines (WSG)",
                 href: "https://htmlspecs.com/web-sustainability-guidelines/",
-                src: "https://www.w3.org/TR/2026/DNOTE-web-sustainability-guidelines-20261211/",
+                src: "https://www.w3.org/TR/2026/NOTE-web-sustainability-guidelines-20261214/",
                 "last-modified": "-",
                 lang: "cjk",
-                state: "DNOTE"
+                state: "NOTE"
             },
             {
                 text: "Compression",
