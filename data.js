@@ -2664,7 +2664,7 @@ const linkGroups = [
                 text: "Observable",
                 href: "https://htmlspecs.com/observable/",
                 src: "https://wicg.github.io/observable/",
-                "last-modified": "Fri, 21 Nov 2025 14:15:47 GMT",
+                "last-modified": "Mon, 14 Dec 2026 21:39:36 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
