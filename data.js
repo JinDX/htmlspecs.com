@@ -3037,10 +3037,10 @@ const linkGroups = [
             {
                 text: "Decentralized Identifiers (DIDs) v1.1",
                 href: "https://htmlspecs.com/did-1.1/",
-                src: "https://www.w3.org/TR/2026/CR-did-1.1-20260305/",
+                src: "https://www.w3.org/TR/2026/CRD-did-1.1-20261216/",
                 "last-modified": "-",
                 lang: "cjk",
-                state: "CR"
+                state: "CRD"
             },
             {
                 text: "Decentralized Identifier Resolution (DID Resolution) v1",
