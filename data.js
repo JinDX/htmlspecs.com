@@ -3569,7 +3569,7 @@ const linkGroups = [
             {
                 text: "SVG Accessibility API Mappings",
                 href: "https://htmlspecs.com/svg-aam-1.0/",
-                src: "https://www.w3.org/TR/2026/WD-svg-aam-1.0-20261021/",
+                src: "https://www.w3.org/TR/2026/WD-svg-aam-1.0-20261216/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
