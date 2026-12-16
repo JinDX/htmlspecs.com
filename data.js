@@ -1487,7 +1487,7 @@ const linkGroups = [
                 text: "Web NFC API",
                 href: "https://htmlspecs.com/web-nfc/",
                 src: "https://w3c-cg.github.io/web-nfc/",
-                "last-modified": "Tue, 08 Dec 2026 11:08:33 GMT",
+                "last-modified": "Wed, 16 Dec 2026 11:05:28 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
