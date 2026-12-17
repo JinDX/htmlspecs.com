@@ -2044,10 +2044,10 @@ const linkGroups = [
             {
                 text: "Open Screen Network Protocol",
                 href: "https://htmlspecs.com/openscreen-network/",
-                src: "https://www.w3.org/TR/2026/WD-openscreen-network-20261208/",
+                src: "https://www.w3.org/TR/2026/DISC-openscreen-network-20261217/",
                 "last-modified": "-",
                 lang: "cjk",
-                state: "WD"
+                state: "DISC"
             },
 
         ]
