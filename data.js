@@ -2742,7 +2742,7 @@ const linkGroups = [
             {
                 text: "Web Cryptography Level 2",
                 href: "https://htmlspecs.com/webcrypto-2/",
-                src: "https://www.w3.org/TR/2025/WD-webcrypto-2-20250422/",
+                src: "https://www.w3.org/TR/2025/WD-webcrypto-2-20261216/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"

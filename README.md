@@ -356,7 +356,7 @@ HTML 及相关 API，CSS 标准系列，HTTP 标准系列 🌐📡
 - [Prerendering Revamped](https://htmlspecs.com/prerendering/)（[Source](https://wicg.github.io/nav-speculation/prerendering.html) ![Draft](https://img.shields.io/badge/Draft-ffcc00)）
 
 ### 安全、内容防护与策略
-- [Web Cryptography Level 2](https://htmlspecs.com/webcrypto-2/)（[Source](https://www.w3.org/TR/2025/WD-webcrypto-2-20250422/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
+- [Web Cryptography Level 2](https://htmlspecs.com/webcrypto-2/)（[Source](https://www.w3.org/TR/2025/WD-webcrypto-2-20261216/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [Modern Algorithms in the Web Cryptography API](https://htmlspecs.com/webcrypto-modern-algos/)（[Source](https://wicg.github.io/webcrypto-modern-algos/) ![Draft](https://img.shields.io/badge/Draft-ffcc00)）
 - [Subresource Integrity (SRI) 2](https://htmlspecs.com/sri-2/)（[Source](https://www.w3.org/TR/2026/WD-sri-2-20260320/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [Content Security Policy Level 3](https://htmlspecs.com/CSP3/)（[Source](https://www.w3.org/TR/2026/WD-CSP3-20261208/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
