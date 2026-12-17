@@ -4546,7 +4546,7 @@ const cssLinkGroups = [
             {
                 text: "CSS Image Animation Module Level 1",
                 href: "https://htmlspecs.com/css/css-image-animation-1/",
-                src: "https://www.w3.org/TR/2026/WD-css-image-animation-1-20261116/",
+                src: "https://www.w3.org/TR/2026/WD-css-image-animation-1-20261217/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
