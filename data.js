@@ -140,7 +140,7 @@ const linkGroups = [
                 text: "Web IDL",
                 href: "https://htmlspecs.com/webidl/",
                 src: "https://webidl.spec.whatwg.org/",
-                "last-modified": "Mon, 07 Dec 2026 08:28:43 GMT",
+                "last-modified": "Thu, 17 Dec 2026 16:07:59 GMT",
                 lang: "cjk",
                 state: "LS"
             },
