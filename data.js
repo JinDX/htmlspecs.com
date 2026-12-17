@@ -2608,7 +2608,7 @@ const linkGroups = [
             {
                 text: "Paint Timing",
                 href: "https://htmlspecs.com/paint-timing/",
-                src: "https://www.w3.org/TR/2026/WD-paint-timing-20261216/",
+                src: "https://www.w3.org/TR/2026/WD-paint-timing-20261217/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
