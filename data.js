@@ -1186,7 +1186,7 @@ const linkGroups = [
                 text: "File System",
                 href: "https://htmlspecs.com/fs/",
                 src: "https://fs.spec.whatwg.org/",
-                "last-modified": "Thu, 17 Dec 2026 15:07:50 GMT",
+                "last-modified": "Fri, 18 Dec 2026 12:05:07 GMT",
                 lang: "cjk",
                 state: "LS"
             },
