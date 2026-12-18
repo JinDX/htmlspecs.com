@@ -1131,7 +1131,7 @@ const linkGroups = [
                 text: "Notifications API",
                 href: "https://htmlspecs.com/notifications/",
                 src: "https://notifications.spec.whatwg.org/",
-                "last-modified": "Thu, 12 Nov 2026 11:54:03 GMT",
+                "last-modified": "Fri, 18 Dec 2026 12:01:53 GMT",
                 lang: "cjk",
                 state: "LS"
             },
