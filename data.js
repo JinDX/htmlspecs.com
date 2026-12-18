@@ -632,7 +632,7 @@ const linkGroups = [
             {
                 text: "RDF 1.2 N-Quads",
                 href: "https://htmlspecs.com/rdf12-n-quads/",
-                src: "https://www.w3.org/TR/2026/WD-rdf12-n-quads-20261217/",
+                src: "https://www.w3.org/TR/2026/WD-rdf12-n-quads-20261218/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
