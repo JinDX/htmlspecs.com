@@ -2569,7 +2569,7 @@ const linkGroups = [
                 text: "Element Timing API",
                 href: "https://htmlspecs.com/element-timing/",
                 src: "https://w3c.github.io/element-timing/",
-                "last-modified": "Thu, 17 Dec 2026 05:06:21 GMT",
+                "last-modified": "Fri, 18 Dec 2026 03:55:29 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
