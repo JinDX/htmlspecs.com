@@ -536,7 +536,7 @@ const linkGroups = [
             {
                 text: "Linked Web Storage Protocol 1.0",
                 href: "https://htmlspecs.com/lws10-core/",
-                src: "https://www.w3.org/TR/2026/WD-lws10-core-20261215/",
+                src: "https://www.w3.org/TR/2026/WD-lws10-core-20261218/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
