@@ -956,7 +956,7 @@ const linkGroups = [
                 text: "Streams",
                 href: "https://htmlspecs.com/streams/",
                 src: "https://streams.spec.whatwg.org/",
-                "last-modified": "Fri, 18 Dec 2026 12:24:32 GMT",
+                "last-modified": "Sat, 19 Dec 2026 08:05:36 GMT",
                 lang: "cjk",
                 state: "LS"
             },
