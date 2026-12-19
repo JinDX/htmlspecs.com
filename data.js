@@ -164,7 +164,7 @@ const linkGroups = [
                 text: "Infra",
                 href: "https://htmlspecs.com/infra/",
                 src: "https://infra.spec.whatwg.org/",
-                "last-modified": "Thu, 17 Dec 2026 16:06:49 GMT",
+                "last-modified": "Fri, 18 Dec 2026 16:06:30 GMT",
                 lang: "cjk",
                 state: "LS"
             },
