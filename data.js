@@ -1709,7 +1709,7 @@ const linkGroups = [
                 text: "Fullscreen",
                 href: "https://htmlspecs.com/fullscreen/",
                 src: "https://fullscreen.spec.whatwg.org/",
-                "last-modified": "Fri, 13 Nov 2026 10:39:28 GMT",
+                "last-modified": "Sat, 19 Dec 2026 11:17:12 GMT",
                 lang: "cjk",
                 state: "LS"
             },
