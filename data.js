@@ -2118,7 +2118,7 @@ const linkGroups = [
                 src: "https://www.w3.org/TR/2026/DRY-webcodecs-codec-registry-20260924/",
                 "last-modified": "-",
                 lang: "cjk",
-                state: "Draft"
+                state: "DRY"
             },
             {
                 text: "AAC WebCodecs Registration",
