@@ -972,7 +972,7 @@ const linkGroups = [
                 text: "WebSockets",
                 href: "https://htmlspecs.com/websockets/",
                 src: "https://websockets.spec.whatwg.org/",
-                "last-modified": "Thu, 12 Nov 2026 13:39:35 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:41:45 GMT",
                 lang: "cjk",
                 state: "LS"
             },
