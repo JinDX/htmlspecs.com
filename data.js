@@ -1202,7 +1202,7 @@ const linkGroups = [
                 text: "Cookie Store API",
                 href: "https://htmlspecs.com/cookiestore/",
                 src: "https://cookiestore.spec.whatwg.org/",
-                "last-modified": "Fri, 18 Dec 2026 12:06:39 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:36:58 GMT",
                 lang: "cjk",
                 state: "LS"
             },
