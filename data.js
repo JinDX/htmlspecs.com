@@ -964,7 +964,7 @@ const linkGroups = [
                 text: "XMLHttpRequest",
                 href: "https://htmlspecs.com/xhr/",
                 src: "https://xhr.spec.whatwg.org/",
-                "last-modified": "Fri, 18 Dec 2026 11:59:23 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:33:41 GMT",
                 lang: "cjk",
                 state: "LS"
             },
