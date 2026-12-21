@@ -148,7 +148,7 @@ const linkGroups = [
                 text: "Encoding",
                 href: "https://htmlspecs.com/encoding/",
                 src: "https://encoding.spec.whatwg.org/",
-                "last-modified": "Wed, 16 Dec 2026 13:13:00 GMT",
+                "last-modified": "Mon, 21 Dec 2026 06:02:53 GMT",
                 lang: "cjk",
                 state: "LS"
             },
