@@ -180,7 +180,7 @@ const linkGroups = [
                 text: "Compatibility",
                 href: "https://htmlspecs.com/compat/",
                 src: "https://compat.spec.whatwg.org/",
-                "last-modified": "Tue, 10 Nov 2026 22:23:45 GMT",
+                "last-modified": "Mon, 21 Dec 2026 06:34:31 GMT",
                 lang: "cjk",
                 state: "LS"
             },
