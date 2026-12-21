@@ -1162,7 +1162,7 @@ const linkGroups = [
                 text: "Storage",
                 href: "https://htmlspecs.com/storage/",
                 src: "https://storage.spec.whatwg.org/",
-                "last-modified": "Fri, 18 Dec 2026 12:03:16 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:35:11 GMT",
                 lang: "cjk",
                 state: "LS"
             },
