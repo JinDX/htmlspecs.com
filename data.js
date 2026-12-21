@@ -1502,7 +1502,7 @@ const linkGroups = [
             {
                 text: "Device Orientation and Motion",
                 href: "https://htmlspecs.com/orientation-event/",
-                src: "https://www.w3.org/TR/2026/CRD-orientation-event-20261118/",
+                src: "https://www.w3.org/TR/2026/CRD-orientation-event-20261221/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "CRD"
