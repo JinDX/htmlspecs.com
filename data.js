@@ -3743,7 +3743,7 @@ const linkGroups = [
             {
                 text: "WebDriver BiDi",
                 href: "https://htmlspecs.com/webdriver-bidi/",
-                src: "https://www.w3.org/TR/2026/WD-webdriver-bidi-20261217/",
+                src: "https://www.w3.org/TR/2026/WD-webdriver-bidi-20261221/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
