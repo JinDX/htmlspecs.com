@@ -523,6 +523,7 @@ HTML 及相关 API，CSS 标准系列，HTTP 标准系列 🌐📡
 - [CSS Color Adjustment Module Level 1](https://htmlspecs.com/css/css-color-adjust-1/)（[Source](https://www.w3.org/TR/2025/CR-css-color-adjust-1-20251216/) ![Candidate Recommendation](https://img.shields.io/badge/CR-cfd510)）
 - [CSS Color HDR Module Level 1](https://htmlspecs.com/css/css-color-hdr-1/)（[Source](https://www.w3.org/TR/2026/WD-css-color-hdr-1-20261117/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [CSS Filter Effects Module Level 1](https://htmlspecs.com/css/filter-effects-1/)（[Source](https://www.w3.org/TR/2018/WD-filter-effects-1-20181218/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
+- [Filter Effects Module Level 2](https://htmlspecs.com/css/filter-effects-2/)（[Source](https://www.w3.org/TR/2026/WD-filter-effects-2-20261124/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [Compositing and Blending Level 1](https://htmlspecs.com/css/compositing-1/)（[Source](https://www.w3.org/TR/2024/CRD-compositing-1-20240321/) ![Candidate Recommendation Draft](https://img.shields.io/badge/CRD-e2a669)）
 - [CSS Fill and Stroke Module Level 3](https://htmlspecs.com/css/fill-stroke-3/)（[Source](https://www.w3.org/TR/2017/WD-fill-stroke-3-20170413/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [CSS Backgrounds and Borders Level 3](https://htmlspecs.com/css/css-backgrounds-3/)（[Source](https://www.w3.org/TR/2024/CRD-css-backgrounds-3-20240311/) ![Candidate Recommendation Draft](https://img.shields.io/badge/CRD-e2a669)）

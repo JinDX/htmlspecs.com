@@ -4013,6 +4013,14 @@ const cssLinkGroups = [
                 state: "WD"
             },
             {
+                text: "Filter Effects Module Level 2",
+                href: "https://htmlspecs.com/css/filter-effects-2/",
+                src: "https://www.w3.org/TR/2026/WD-filter-effects-2-20261124/",
+                "last-modified": "-",
+                lang: "cjk",
+                state: "WD"
+            },
+            {
                 text: "Compositing and Blending Level 1",
                 href: "https://htmlspecs.com/css/compositing-1/",
                 src: "https://www.w3.org/TR/2024/CRD-compositing-1-20240321/",
