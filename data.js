@@ -2759,7 +2759,7 @@ const linkGroups = [
                 text: "Modern Algorithms in the Web Cryptography API",
                 href: "https://htmlspecs.com/webcrypto-modern-algos/",
                 src: "https://wicg.github.io/webcrypto-modern-algos/",
-                "last-modified": "Fri, 23 Oct 2026 14:28:50 GMT",
+                "last-modified": "Mon, 21 Dec 2026 13:46:26 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
