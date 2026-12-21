@@ -156,7 +156,7 @@ const linkGroups = [
                 text: "MIME Sniffing",
                 href: "https://htmlspecs.com/mimesniff/",
                 src: "https://mimesniff.spec.whatwg.org/",
-                "last-modified": "Sat, 19 Dec 2026 10:38:21 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:35:40 GMT",
                 lang: "cjk",
                 state: "LS"
             },
