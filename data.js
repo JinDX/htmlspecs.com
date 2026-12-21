@@ -204,7 +204,7 @@ const linkGroups = [
                 text: "Compression",
                 href: "https://htmlspecs.com/compression/",
                 src: "https://compression.spec.whatwg.org/",
-                "last-modified": "Sun, 20 Dec 2026 07:24:47 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:37:19 GMT",
                 lang: "cjk",
                 state: "LS"
             },
