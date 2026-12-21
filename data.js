@@ -4339,6 +4339,14 @@ const cssLinkGroups = [
                 state: "WD"
             },
             {
+                text: "CSS Spatial Layout Module Level 1",
+                href: "https://htmlspecs.com/css/css-spatial-1/",
+                src: "https://www.w3.org/TR/2026/WD-css-spatial-1-20261218/",
+                "last-modified": "-",
+                lang: "cjk",
+                state: "WD"
+            },
+            {
                 text: "CSS Box Sizing Module Level 3",
                 href: "https://htmlspecs.com/css/css-sizing-3/",
                 src: "https://www.w3.org/TR/2026/WD-css-sizing-3-20260904/",
