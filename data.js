@@ -212,7 +212,7 @@ const linkGroups = [
                 text: "Quirks Mode",
                 href: "https://htmlspecs.com/quirks/",
                 src: "https://quirks.spec.whatwg.org/",
-                "last-modified": "Mon, 19 Oct 2026 11:56:37 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:48:41 GMT",
                 lang: "cjk",
                 state: "LS"
             },
