@@ -2026,6 +2026,14 @@ const linkGroups = [
                 state: "WD"
             },
             {
+                text: "HTMLVideoElement.requestVideoFrameCallback()",
+                href: "https://htmlspecs.com/video-rvfc/",
+                src: "https://wicg.github.io/video-rvfc/",
+                "last-modified": "Mon, 05 Aug 2024 16:33:12 GMT",
+                lang: "cjk",
+                state: "Draft"
+            },
+            {
                 text: "Remote Playback",
                 href: "https://htmlspecs.com/remote-playback/",
                 src: "https://www.w3.org/TR/2024/CRD-remote-playback-20240430/",
