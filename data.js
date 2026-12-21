@@ -3728,7 +3728,7 @@ const linkGroups = [
                 text: "Console",
                 href: "https://htmlspecs.com/console/",
                 src: "https://console.spec.whatwg.org/",
-                "last-modified": "Wed, 16 Dec 2026 17:47:30 GMT",
+                "last-modified": "Mon, 21 Dec 2026 07:50:12 GMT",
                 lang: "cjk",
                 state: "LS"
             },
