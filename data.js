@@ -2641,7 +2641,7 @@ const linkGroups = [
                 text: "Container Timing API",
                 href: "https://htmlspecs.com/container-timing/",
                 src: "https://w3c.github.io/container-timing/",
-                "last-modified": "Mon, 21 Dec 2026 18:35:01 GMT",
+                "last-modified": "Tue, 22 Dec 2026 16:29:46 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
