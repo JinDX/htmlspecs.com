@@ -1463,7 +1463,7 @@ const linkGroups = [
                 text: "Web Smart Card API",
                 href: "https://htmlspecs.com/web-smart-card/",
                 src: "https://wicg.github.io/web-smart-card/",
-                "last-modified": "Wed, 18 Nov 2026 01:01:04 GMT",
+                "last-modified": "Tue, 22 Dec 2026 01:36:35 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
