@@ -2632,7 +2632,7 @@ const linkGroups = [
             {
                 text: "Event Timing API",
                 href: "https://htmlspecs.com/event-timing/",
-                src: "https://www.w3.org/TR/2026/WD-event-timing-20261213/",
+                src: "https://www.w3.org/TR/2026/WD-event-timing-20261222/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
