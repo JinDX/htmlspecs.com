@@ -1741,7 +1741,7 @@ const linkGroups = [
                 text: "Web Printing API",
                 href: "https://htmlspecs.com/web-printing/",
                 src: "https://wicg.github.io/web-printing/",
-                "last-modified": "Wed, 23 Dec 2026 22:36:57 GMT",
+                "last-modified": "Wed, 23 Dec 2026 23:22:14 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
