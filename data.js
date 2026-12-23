@@ -2458,7 +2458,7 @@ const linkGroups = [
                 text: "Prompt API",
                 href: "https://htmlspecs.com/prompt-api/",
                 src: "https://webmachinelearning.github.io/prompt-api/",
-                "last-modified": "Mon, 09 Nov 2026 17:29:57 GMT",
+                "last-modified": "Wed, 23 Dec 2026 18:18:34 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
