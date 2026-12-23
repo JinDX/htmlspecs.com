@@ -1494,7 +1494,7 @@ const linkGroups = [
             {
                 text: "Geolocation API",
                 href: "https://htmlspecs.com/geolocation/",
-                src: "https://www.w3.org/TR/2026/CRD-geolocation-20261222/",
+                src: "https://www.w3.org/TR/2026/CRD-geolocation-20261223/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "CRD"
