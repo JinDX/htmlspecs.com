@@ -2275,7 +2275,7 @@ const linkGroups = [
                 text: "WebGL 2.0 Specification",
                 href: "https://htmlspecs.com/webgl2/",
                 src: "https://registry.khronos.org/webgl/specs/latest/2.0/",
-                "last-modified": "Fri, 17 Jul 2026 19:05:37 GMT",
+                "last-modified": "Wed, 23 Dec 2026 17:48:22 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
