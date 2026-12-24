@@ -778,7 +778,7 @@
             }
         }
     </style>
-    <meta name="revision" content="9aeb13934e8d3426a3f757df1ab16df794291b68">
+    <meta name="revision" content="d17838d73b70b9d9fe4a317c43eb5d33c3d6b2d7">
     <meta name="description" content="This document specifies an API that allows web applications to request
         a screen wake lock. Under the right conditions, and if allowed, the
         screen wake lock prevents the system from turning off a device's
@@ -1101,12 +1101,12 @@
       "permissions-policy"
     ]
   },
-  "gitRevision": "9aeb13934e8d3426a3f757df1ab16df794291b68",
-  "publishDate": "2026-12-22",
+  "gitRevision": "d17838d73b70b9d9fe4a317c43eb5d33c3d6b2d7",
+  "publishDate": "2026-12-24",
   "previousMaturity": "WD",
-  "previousPublishDate": "2026-11-24",
-  "publishISODate": "2026-12-22T00:00:00.000Z",
-  "generatedSubtitle": "W3C Working Draft 22 December 2026"
+  "previousPublishDate": "2026-12-24",
+  "publishISODate": "2026-12-24T00:00:00.000Z",
+  "generatedSubtitle": "W3C Working Draft 24 December 2026"
 }
     </script>
     <link rel="stylesheet" href="https://www.w3.org/StyleSheets/TR/2021/W3C-WD">
@@ -1120,14 +1120,14 @@
             </a></p>
         <h1 id="title" class="title">Screen Wake Lock API</h1>
         <p id="w3c-state"><a href="https://www.w3.org/standards/types#WD">W3C Working Draft</a> <time
-                class="dt-published" datetime="2026-12-22">22 December 2026</time></p>
+                class="dt-published" datetime="2026-12-24">24 December 2026</time></p>
         <details open="">
             <summary>More details about this document</summary>
             <dl>
                 <dt>This version:</dt>
                 <dd>
                     <a class="u-url"
-                        href="https://www.w3.org/TR/2026/WD-screen-wake-lock-20261222/">https://www.w3.org/TR/2026/WD-screen-wake-lock-20261222/</a>
+                        href="https://www.w3.org/TR/2026/WD-screen-wake-lock-20261224/">https://www.w3.org/TR/2026/WD-screen-wake-lock-20261224/</a>
                 </dd>
                 <dt>Latest published version:</dt>
                 <dd>
@@ -2678,14 +2678,32 @@ interface <a class="internalDFN idlID" data-link-type="interface" href="#dom-wak
             <div class="marker">
                 <a class="self-link" href="#onrelease-example">Example<bdi> 2</bdi></a>
             </div>
-            <pre
-                aria-busy="false"><code class="hljs js"><span class="hljs-keyword">const</span> checkbox = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">"input"</span>);
+            <pre aria-busy="false"><code class="hljs js"><span class="hljs-keyword">const</span> checkbox = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">"input"</span>);
 checkbox.<span class="hljs-title function_">setAttribute</span>(<span class="hljs-string">"type"</span>, <span class="hljs-string">"checkbox"</span>);
-<span class="hljs-variable language_">document</span>.<span class="hljs-property">body</span>.<span class="hljs-title function_">appendChild</span>(checkbox);
+<span class="hljs-keyword">const</span> label = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">"label"</span>);
+label.<span class="hljs-title function_">append</span>(checkbox, <span class="hljs-string">" Keep screen awake"</span>);
+<span class="hljs-variable language_">document</span>.<span class="hljs-property">body</span>.<span class="hljs-title function_">appendChild</span>(label);
 
-<span class="hljs-keyword">const</span> sentinel = <span class="hljs-keyword">await</span> navigator.<span class="hljs-property">wakeLock</span>.<span class="hljs-title function_">request</span>(<span class="hljs-string">"screen"</span>);
-checkbox.<span class="hljs-property">checked</span> = !sentinel.<span class="hljs-property">released</span>;
-sentinel.<span class="hljs-property">onrelease</span> = <span class="hljs-function">() =&gt;</span> checkbox.<span class="hljs-property">checked</span> = !sentinel.<span class="hljs-property">released</span>;</code></pre>
+<span class="hljs-keyword">let</span> sentinel = <span class="hljs-literal">null</span>;
+checkbox.<span class="hljs-property">onchange</span> = <span class="hljs-title function_">async</span> () =&gt; {
+  checkbox.<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">if</span> (checkbox.<span class="hljs-property">checked</span>) {
+      sentinel = <span class="hljs-keyword">await</span> navigator.<span class="hljs-property">wakeLock</span>.<span class="hljs-title function_">request</span>(<span class="hljs-string">"screen"</span>);
+      sentinel.<span class="hljs-property">onrelease</span> = <span class="hljs-function">() =&gt;</span> {
+        checkbox.<span class="hljs-property">checked</span> = <span class="hljs-literal">false</span>;
+        sentinel = <span class="hljs-literal">null</span>;
+      };
+    } <span class="hljs-keyword">else</span> {
+      <span class="hljs-keyword">await</span> sentinel.<span class="hljs-title function_">release</span>();
+    }
+  } <span class="hljs-keyword">catch</span> (error) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(error);
+  } <span class="hljs-keyword">finally</span> {
+    checkbox.<span class="hljs-property">checked</span> = sentinel !== <span class="hljs-literal">null</span> &amp;&amp; !sentinel.<span class="hljs-property">released</span>;
+    checkbox.<span class="hljs-property">disabled</span> = <span class="hljs-literal">false</span>;
+  }
+};</code></pre>
         </div>
         <p>
             In this example, two different wake lock requests are created and
@@ -3321,7 +3339,7 @@ interface <a class="internalDFN idlID" data-link-type="interface" href="#dom-wak
                 <dt id="bib-permissions-policy">[PERMISSIONS-POLICY]</dt>
                 <dd>
                     <a href="https://www.w3.org/TR/permissions-policy-1/"><cite>Permissions Policy</cite></a>. Ian
-                    Clelland; Ari Chivukula. W3C. 26 October 2026. W3C Working Draft. URL: <a
+                    Clelland; Ari Chivukula. W3C. 22 December 2026. W3C Working Draft. URL: <a
                         href="https://www.w3.org/TR/permissions-policy-1/">https://www.w3.org/TR/permissions-policy-1/</a>
                 </dd>
                 <dt id="bib-rfc2119">[RFC2119]</dt>
