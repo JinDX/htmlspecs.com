@@ -3356,7 +3356,7 @@ const linkGroups = [
                 text: "Controlled Frame API",
                 href: "https://htmlspecs.com/controlled-frame/",
                 src: "https://wicg.github.io/controlled-frame/",
-                "last-modified": "Wed, 23 Dec 2026 23:58:08 GMT",
+                "last-modified": "Thu, 24 Dec 2026 00:28:06 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
