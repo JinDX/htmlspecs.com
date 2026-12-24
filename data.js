@@ -1194,7 +1194,7 @@ const linkGroups = [
                 text: "File System Access API",
                 href: "https://htmlspecs.com/file-system-access/",
                 src: "https://wicg.github.io/file-system-access/",
-                "last-modified": "-",
+                "last-modified": "Fri, 18 Dec 2026 20:47:56 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
