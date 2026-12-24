@@ -15,6 +15,8 @@ const W3C_CONCURRENCY = 5;
 const OTHER_CONCURRENCY = 10;
 
 const CURL_HEAD_URLS = new Set([
+  'https://json-schema.org/draft/2020-12/json-schema-core',
+  'https://json-schema.org/draft/2020-12/json-schema-validation',
   'https://www.w3.org/Style/CSS/current-work',
   'https://www.w3.org/Style/CSS/read'
 ]);
