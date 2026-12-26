@@ -384,7 +384,7 @@ const linkGroups = [
             {
                 text: "YAML-LD 1.0",
                 href: "https://htmlspecs.com/yaml-ld-10/",
-                src: "https://www.w3.org/TR/2026/WD-yaml-ld-10-20261129/",
+                src: "https://www.w3.org/TR/2026/WD-yaml-ld-10-20261226/",
                 "last-modified": "-",
                 lang: "cjk",
                 state: "WD"
