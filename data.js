@@ -2339,7 +2339,7 @@ const linkGroups = [
                 text: "WebXR Plane Detection Module",
                 href: "https://htmlspecs.com/webxr-plane-detection/",
                 src: "https://immersive-web.github.io/plane-detection/",
-                "last-modified": "Mon, 30 Mar 2026 18:03:00 GMT",
+                "last-modified": "Sat, 26 Dec 2026 19:41:12 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
