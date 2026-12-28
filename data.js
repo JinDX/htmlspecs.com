@@ -3172,8 +3172,8 @@ const linkGroups = [
             {
                 text: "The OAuth 2.1 Authorization Framework",
                 href: "https://htmlspecs.com/oauth2-1/",
-                src: "https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-17.html",
-                "last-modified": "-",
+                src: "https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html",
+                "last-modified": "Fri, 11 Dec 2026 21:49:26 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
