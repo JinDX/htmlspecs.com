@@ -5132,8 +5132,8 @@ const httpLinkGroups = [
             {
                 text: "RateLimit header fields for HTTP",
                 href: "https://htmlspecs.com/http/ratelimit-headers.html",
-                src: "https://www.ietf.org/archive/id/draft-ietf-httpapi-ratelimit-headers-11.html",
-                "last-modified": "Sat, 23 May 2026 09:26:20 GMT",
+                src: "https://www.ietf.org/archive/id/draft-ietf-httpapi-ratelimit-headers-12.html",
+                "last-modified": "Fri, 20 Nov 2026 20:12:57 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
