@@ -2029,7 +2029,7 @@ const linkGroups = [
                 text: "HTMLVideoElement.requestVideoFrameCallback()",
                 href: "https://htmlspecs.com/video-rvfc/",
                 src: "https://wicg.github.io/video-rvfc/",
-                "last-modified": "Mon, 05 Aug 2024 16:33:12 GMT",
+                "last-modified": "Tue, 29 Dec 2026 01:37:44 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
