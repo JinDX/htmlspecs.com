@@ -68,7 +68,7 @@ const linkGroups = [
                 text: "Source map format specification",
                 href: "https://htmlspecs.com/ecma426/",
                 src: "https://tc39.es/ecma426/",
-                "last-modified": "Sat, 26 Dec 2026 08:04:57 GMT",
+                "last-modified": "Tue, 29 Dec 2026 13:08:12 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
