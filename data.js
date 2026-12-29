@@ -2243,7 +2243,7 @@ const linkGroups = [
                 text: "Accelerated Shape Detection in Images",
                 href: "https://htmlspecs.com/shape-detection-api/",
                 src: "https://wicg.github.io/shape-detection-api/",
-                "last-modified": "Mon, 28 Dec 2026 18:54:44 GMT",
+                "last-modified": "Tue, 29 Dec 2026 18:18:09 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
