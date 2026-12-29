@@ -1439,7 +1439,7 @@ const linkGroups = [
                 text: "WebSerial",
                 href: "https://htmlspecs.com/serial/",
                 src: "https://serial.spec.whatwg.org/",
-                "last-modified": "Mon, 28 Dec 2026 21:19:22 GMT",
+                "last-modified": "Tue, 29 Dec 2026 17:58:37 GMT",
                 lang: "cjk",
                 state: "LS"
             },
