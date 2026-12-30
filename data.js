@@ -996,7 +996,7 @@ const linkGroups = [
                 text: "Local Network Access",
                 href: "https://htmlspecs.com/local-network-access/",
                 src: "https://wicg.github.io/local-network-access/",
-                "last-modified": "Fri, 07 Aug 2026 23:30:32 GMT",
+                "last-modified": "Wed, 30 Dec 2026 23:30:31 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
