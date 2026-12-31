@@ -1012,7 +1012,7 @@ const linkGroups = [
                 text: "User-Agent Client Hints",
                 href: "https://htmlspecs.com/ua-client-hints/",
                 src: "https://wicg.github.io/ua-client-hints/",
-                "last-modified": "Wed, 30 Dec 2026 06:10:39 GMT",
+                "last-modified": "Thu, 31 Dec 2026 14:05:04 GMT",
                 lang: "cjk",
                 state: "Draft"
             },
