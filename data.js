@@ -1455,7 +1455,7 @@ const linkGroups = [
                 text: "WebUSB Standard",
                 href: "https://htmlspecs.com/usb/",
                 src: "https://usb.spec.whatwg.org/",
-                "last-modified": "Wed, 30 Dec 2026 23:45:41 GMT",
+                "last-modified": "Thu, 31 Dec 2026 01:06:01 GMT",
                 lang: "cjk",
                 state: "LS"
             },
