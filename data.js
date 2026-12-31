@@ -1452,12 +1452,12 @@ const linkGroups = [
                 state: "LS"
             },
             {
-                text: "WebUSB API",
+                text: "WebUSB Standard",
                 href: "https://htmlspecs.com/usb/",
                 src: "https://usb.spec.whatwg.org/",
-                "last-modified": "Tue, 15 Sep 2026 19:08:31 GMT",
+                "last-modified": "Wed, 30 Dec 2026 23:45:41 GMT",
                 lang: "cjk",
-                state: "Draft"
+                state: "LS"
             },
             {
                 text: "Web Smart Card API",
